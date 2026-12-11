@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ownbase - Native Windows Server Platform &amp; Private Cloud</title>
-  <meta name="description" content="Turn any Windows 10/11 PC into a private 24/7 bare-metal cloud server without Docker or WSL2." />
+  <title>Ownbase — Bare-Metal Windows Cloud Server &amp; Self-Hosted Platform</title>
+  <meta name="description" content="Turn any Windows 10/11 PC into a private 24/7 bare-metal cloud server without Docker or WSL2. Includes PostgreSQL 16, Caddy reverse proxy, FileBrowser, Photos Hub, MinIO S3, Local AI, and Tailscale." />
+  <link rel="canonical" href="https://ownbase.rabbihaque.dev/" />
+  <meta property="og:title" content="Ownbase — Private Bare-Metal Windows Cloud Server" />
+  <meta property="og:description" content="Run your own private cloud on Windows 10/11 with native executables, zero Docker/WSL2 overhead, and instant Tailscale mobile access." />
+  <meta property="og:url" content="https://ownbase.rabbihaque.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://ownbase.rabbihaque.dev/screenshots/dashboard-overview.png" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
 </head>
@@ -19,253 +25,754 @@
         <span class="brand-badge">v0.1.0</span>
       </a>
 
-      <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
+      <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
 
       <ul class="nav-links">
         <li><a href="index.html" class="active">Home</a></li>
-        <li><a href="docs.html">Documentation</a></li>
-        <li><a href="docs.html#tailscale">Tailscale Setup</a></li>
+        <li><a href="#walkthrough">Walkthrough</a></li>
+        <li><a href="#showcase">Screenshots</a></li>
+        <li><a href="#architecture">Architecture</a></li>
         <li><a href="#downloads">Downloads</a></li>
-        <li><a href="docs.html#troubleshooting">Troubleshooting</a></li>
+        <li><a href="docs.html">Docs</a></li>
         <li>
           <a href="https://github.com/rhmunna143/ownbase" class="btn btn-secondary btn-sm" target="_blank" rel="noreferrer">
-            GitHub ↗
+            GitHub &#8599;
           </a>
         </li>
       </ul>
     </div>
   </header>
 
-  <!-- Hero Section -->
   <main>
+    <!-- Hero Section -->
     <section class="hero container">
       <div class="hero-pill">
-        <span>🚀 Bare-Metal Native Architecture</span>
-        <span style="color: var(--border-accent);">•</span>
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Bare-Metal Native Windows Architecture</span>
+        <span style="color: var(--text-muted);">&bull;</span>
         <span>Zero Docker / Zero WSL2</span>
       </div>
 
       <h1>Your Private Windows Cloud.<br />Bare-Metal. Self-Hosted. 24/7.</h1>
 
-      <p>
-        Ownbase turns any standard Windows 10/11 PC or laptop into a fast, private, 24/7 accessible server (VPS equivalent)
-        using 100% native Windows executables. Includes embedded PostgreSQL, Caddy reverse proxy, and secure Tailscale mobile sync.
+      <p class="hero-lead">
+        Ownbase turns any Windows 10/11 PC or laptop into a responsive, self-hosted server platform using 100% native
+        Win32 executables. Features embedded PostgreSQL 16, dynamic Caddy ingress, 4K byte-range streaming, Photos Hub,
+        MinIO S3, local Hermes 3 AI, and encrypted Tailscale mobile sync.
       </p>
 
       <div class="hero-actions">
-        <a href="#downloads" class="btn btn-primary">Download Executables (.exe)</a>
+        <a href="#downloads" class="btn btn-primary">Download Releases (.exe)</a>
+        <a href="#walkthrough" class="btn btn-video">&#9654; Watch Walkthrough</a>
+        <a href="https://docs.google.com/presentation/d/17-O5Px0_k-yWhcVpF01SSZy6kXYQyjtmzfEt5k72LhM/edit?usp=sharing" class="btn btn-secondary" target="_blank" rel="noreferrer">Presentation Slides &#8599;</a>
         <a href="docs.html" class="btn btn-secondary">Explore Documentation</a>
-        <a href="https://github.com/rhmunna143/ownbase" class="btn btn-secondary" target="_blank" rel="noreferrer">View Source Code</a>
+        <a href="https://github.com/rhmunna143/ownbase" class="btn btn-secondary" target="_blank" rel="noreferrer">Source Code &#8599;</a>
       </div>
 
-      <!-- App Screenshot Mockup -->
-      <div class="mockup-window">
-        <div class="mockup-bar">
-          <div class="mockup-dots">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-          </div>
-          <span class="mockup-title">Ownbase Desktop Dashboard — Overview &amp; Engine Telemetry</span>
+      <!-- Telemetry Stats Strip -->
+      <div class="hero-stats">
+        <div class="stat-chip">
+          <div class="stat-value emerald">&lt; 150 MB</div>
+          <div class="stat-label">Idle Base Daemon Memory</div>
         </div>
-        <div class="mockup-body">
-          <div class="mockup-icon">🖥️</div>
-          <h3>Application Screenshot Showcase</h3>
-          <p>
-            Full-featured desktop dashboard with real-time service supervisor, storage allocations, PostgreSQL query browser,
-            interactive OpenAPI docs, and byte-range video streaming.
-          </p>
-          <span style="font-size: 0.8rem; color: var(--accent-cyan); margin-top: 1rem;">
-            [Interactive UI Screenshots will be showcased here]
-          </span>
+        <div class="stat-chip">
+          <div class="stat-value cyan">&lt; 2.0 sec</div>
+          <div class="stat-label">Cold Boot Startup Time</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-value blue">0 VMs</div>
+          <div class="stat-label">Zero Docker or WSL2 Overhead</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-value purple">9 Engines</div>
+          <div class="stat-label">Supervised Native Subsystems</div>
+        </div>
+      </div>
+
+      <!-- Interactive Preview Studio -->
+      <div class="studio-window" id="studio-window">
+        <div class="studio-topbar">
+          <div class="studio-title-group">
+            <div class="mockup-dots" aria-hidden="true">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <span class="studio-address" id="studio-address">ownbase://desktop/dashboard</span>
+          </div>
+          <div class="studio-controls">
+            <button type="button" class="studio-toggle-btn" id="studio-gif-toggle" title="Toggle between fast PNG screenshot and animated GIF capture">
+              Play Live GIF
+            </button>
+            <button type="button" class="studio-toggle-btn" id="studio-zoom-btn" title="Open fullscreen lightbox">
+              Fullscreen &#8599;
+            </button>
+          </div>
+        </div>
+
+        <div class="studio-tabs" role="tablist" aria-label="Application Screen Previews">
+          <button type="button" class="studio-tab active" role="tab"
+            data-png="screenshots/dashboard-overview.png"
+            data-gif="gifs/core%20soft.gif"
+            data-url="ownbase://desktop/dashboard"
+            data-caption="<strong>Desktop Control Hub:</strong> 9-step bootstrap telemetry, PostgreSQL 16 status, Caddy routes, and 24/7 power suspension lock.">
+            Desktop Dashboard
+          </button>
+          <button type="button" class="studio-tab" role="tab"
+            data-png="screenshots/installed-services.png"
+            data-gif="gifs/core%20soft.gif"
+            data-url="ownbase://desktop/services"
+            data-caption="<strong>Native Process Supervisor:</strong> Manages caddy.exe, filebrowser.exe, ollama.exe, minio.exe, syncthing.exe, and web hub in Win32 Job Objects.">
+            Installed Apps (6/8)
+          </button>
+          <button type="button" class="studio-tab" role="tab"
+            data-png="screenshots/app-store.png"
+            data-gif="gifs/core%20soft.gif"
+            data-url="ownbase://desktop/app-store"
+            data-caption="<strong>1-Click App Store:</strong> Deploy native Redis, PocketBase, Syncthing, Web Terminal, Tailscale VPN, Node.js, or Python services.">
+            1-Click App Store
+          </button>
+          <button type="button" class="studio-tab" role="tab"
+            data-png="screenshots/remote-tailscale-hub.png"
+            data-gif="gifs/web.gif"
+            data-url="http://100.84.32.40/"
+            data-caption="<strong>LAN &amp; Tailscale Mesh Gateway:</strong> Instant local Wi-Fi links plus encrypted WireGuard Tailscale URLs for mobile phones anywhere.">
+            Tailscale &amp; Remote
+          </button>
+          <button type="button" class="studio-tab" role="tab"
+            data-png="screenshots/photos-memories.png"
+            data-gif="gifs/photos.gif"
+            data-url="http://photos.192.168.0.133.nip.io/"
+            data-caption="<strong>Photos &amp; Memories Service:</strong> Private chronological photo &amp; video gallery with direct smartphone camera roll upload and favorites.">
+            Photos &amp; Memories
+          </button>
+          <button type="button" class="studio-tab" role="tab"
+            data-png="screenshots/ai-hub.png"
+            data-gif="gifs/ai.gif"
+            data-url="http://ai.192.168.0.133.nip.io/"
+            data-caption="<strong>Local AI Hub (Hermes 3 8B):</strong> 100% offline LLM inference powered by native ollama.exe with OpenAI-compatible POST /v1/chat/completions.">
+            Local AI (Hermes 3)
+          </button>
+          <button type="button" class="studio-tab" role="tab"
+            data-png="screenshots/video-streaming.png"
+            data-gif="gifs/files.gif"
+            data-url="http://files.192.168.0.133.nip.io/"
+            data-caption="<strong>HTTP 206 Byte-Range Streaming:</strong> Seek smoothly to any timestamp inside multi-gigabyte 1080p/4K MKV &amp; MP4 videos from desktop or mobile.">
+            4K Media Streaming
+          </button>
+          <button type="button" class="studio-tab" role="tab"
+            data-png="screenshots/minio-s3.png"
+            data-gif="gifs/s3.gif"
+            data-url="http://s3.192.168.0.133.nip.io/"
+            data-caption="<strong>MinIO S3 Object Storage:</strong> Native NTFS-backed S3 buckets on port 9000 with private S3 auth credentials and instant bucket management.">
+            MinIO S3 Storage
+          </button>
+        </div>
+
+        <div class="studio-stage" id="studio-stage"
+          data-lightbox-src="screenshots/dashboard-overview.png"
+          data-gif-src="gifs/core%20soft.gif"
+          data-lightbox-title="Desktop Dashboard — ownbase://desktop/dashboard"
+          data-lightbox-desc="9-step bootstrap telemetry, PostgreSQL 16 status, Caddy routes, and 24/7 power suspension lock.">
+          <img id="studio-img" src="screenshots/dashboard-overview.png" alt="Ownbase Desktop Dashboard Overview" />
+        </div>
+
+        <div class="studio-caption-bar">
+          <div class="studio-caption-text" id="studio-caption">
+            <strong>Desktop Control Hub:</strong> 9-step bootstrap telemetry, PostgreSQL 16 status, Caddy routes, and 24/7 power suspension lock.
+          </div>
+          <span class="brand-badge emerald">Click image to zoom</span>
         </div>
       </div>
     </section>
 
-    <!-- Key Architectural Highlights -->
-    <section class="section container">
+    <!-- Video Walkthrough Theater -->
+    <section id="walkthrough" class="section container">
+      <div class="section-header">
+        <div class="section-tag">Full Walkthrough Video</div>
+        <h2 class="section-title">See Ownbase Running Live on Windows</h2>
+        <p class="section-desc">
+          Watch the complete end-to-end walkthrough demonstrating bare-metal startup, Caddy wildcard routing, Tailscale remote access, media streaming, Photos Hub, and local AI.
+        </p>
+      </div>
+
+      <div class="theater-layout">
+        <div class="video-shell">
+          <div class="video-stage" id="video-stage">
+            <button type="button" class="video-facade" id="yt-walkthrough-btn" data-video-id="uD71oP01_40" aria-label="Play Ownbase Walkthrough Video">
+              <img
+                src="https://img.youtube.com/vi/uD71oP01_40/maxresdefault.jpg"
+                onerror="this.onerror=null; this.src='screenshots/dashboard-overview.png';"
+                alt="Ownbase Full Platform Walkthrough Video Thumbnail"
+              />
+              <div class="video-overlay">
+                <div class="play-ring-btn">&#9654;</div>
+                <div class="video-label">Click to Play Walkthrough Video (YouTube)</div>
+              </div>
+            </button>
+          </div>
+          <div class="video-meta-bar">
+            <span style="font-size: 0.86rem; color: var(--text-secondary);">
+              <strong style="color: #ffffff;">Ownbase v0.1.0</strong> &mdash; Official Bare-Metal Server Walkthrough
+            </span>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <a href="https://docs.google.com/presentation/d/17-O5Px0_k-yWhcVpF01SSZy6kXYQyjtmzfEt5k72LhM/edit?usp=sharing" target="_blank" rel="noreferrer" class="btn btn-secondary btn-sm">
+                Presentation Slides &#8599;
+              </a>
+              <a href="https://youtu.be/uD71oP01_40" target="_blank" rel="noreferrer" class="btn btn-secondary btn-sm">
+                Open on YouTube &#8599;
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <aside class="video-highlights">
+          <div>
+            <h3 style="font-size: 1.15rem; margin-bottom: 0.35rem; color: #ffffff;">What You&apos;ll See Inside</h3>
+            <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 1rem;">
+              Real production capture of Ownbase managing native Windows binaries without Docker Desktop.
+            </p>
+            <ul class="highlight-list">
+              <li class="highlight-item">
+                <span class="highlight-num">01</span>
+                <div>
+                  <h4>Instant 9-Step Boot &amp; Self-Diagnosis</h4>
+                  <p>PostgreSQL 16 loopback init, Prisma migrations, JobHost supervisor, and power persistence lock.</p>
+                </div>
+              </li>
+              <li class="highlight-item">
+                <span class="highlight-num">02</span>
+                <div>
+                  <h4>Zero-Config Wildcard Subdomains</h4>
+                  <p>Automatic Caddy REST routing for <code>files.*</code>, <code>photos.*</code>, <code>ai.*</code>, and <code>s3.*</code>.</p>
+                </div>
+              </li>
+              <li class="highlight-item">
+                <span class="highlight-num">03</span>
+                <div>
+                  <h4>Tailscale Mobile Control Anywhere</h4>
+                  <p>Accessing your Windows server securely over cellular or coffee-shop Wi-Fi via <code>100.x.y.z</code>.</p>
+                </div>
+              </li>
+              <li class="highlight-item">
+                <span class="highlight-num">04</span>
+                <div>
+                  <h4>Media, Photos, S3 &amp; Hermes 3 AI</h4>
+                  <p>Smooth MKV seeking over HTTP 206, camera roll backups, private buckets, and offline AI chat.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <a href="docs.html" class="btn btn-primary" style="width: 100%;">Read Architecture &amp; Setup Docs &#8594;</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Filterable Interactive Screenshot Gallery -->
+    <section id="showcase" class="section container">
+      <div class="section-header">
+        <div class="section-tag">Visual Explorer</div>
+        <h2 class="section-title">Every Subsystem, Real Captures</h2>
+        <p class="section-desc">
+          Inspect crisp screenshots extracted directly from live Ownbase sessions, or toggle any card to play its animated GIF capture on demand.
+        </p>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filter screenshots by subsystem">
+        <button type="button" class="filter-pill active" data-filter="all">All Screens (13)</button>
+        <button type="button" class="filter-pill" data-filter="core">Core &amp; Services</button>
+        <button type="button" class="filter-pill" data-filter="network">Networking &amp; Caddy</button>
+        <button type="button" class="filter-pill" data-filter="media">Files, Photos &amp; AI</button>
+        <button type="button" class="filter-pill" data-filter="security">Database, Security &amp; Ops</button>
+      </div>
+
+      <div class="gallery-grid">
+        <article class="gallery-card" data-category="core">
+          <div class="gallery-thumb" data-lightbox-src="screenshots/dashboard-overview.png" data-gif-src="gifs/core%20soft.gif" data-lightbox-title="Engine Architecture &amp; Dashboard" data-lightbox-desc="9-step boot telemetry, PostgreSQL 16 status, Caddy gateway, and automated self-diagnosis.">
+            <img src="screenshots/dashboard-overview.png" loading="lazy" alt="Ownbase Dashboard Overview" />
+            <span class="gallery-badge">Desktop UI</span>
+          </div>
+          <div class="gallery-meta">
+            <h3>Engine Architecture &amp; Health</h3>
+            <p>Live 9-step bootstrap verification covering PostgreSQL 16, Prisma migrations, Caddy ingress, Tailscale, and sleep blocking.</p>
+            <div class="gallery-actions">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">2560px HD Capture</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-category="core">
+          <div class="gallery-thumb" data-lightbox-src="screenshots/installed-services.png" data-gif-src="gifs/core%20soft.gif" data-lightbox-title="Installed Native Services" data-lightbox-desc="Native Windows binaries enclosed inside Win32 Job Objects with PID tracking and auto-boot policies.">
+            <img src="screenshots/installed-services.png" loading="lazy" alt="Installed Native Services" />
+            <span class="gallery-badge">Supervisor</span>
+          </div>
+          <div class="gallery-meta">
+            <h3>Installed Native Services</h3>
+            <p>Start, stop, and monitor Caddy, FileBrowser, Ollama AI, MinIO S3, Web Terminal, Syncthing, and OpenSSH inside Job Objects.</p>
+            <div class="gallery-actions">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Win32 Job Objects</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-category="core">
+          <div class="gallery-thumb" data-lightbox-src="screenshots/app-store.png" data-gif-src="gifs/core%20soft.gif" data-lightbox-title="1-Click Native App Store" data-lightbox-desc="Deploy Redis, PocketBase, Node.js, Python FastAPI, Tailscale Mesh VPN, and Syncthing with one click.">
+            <img src="screenshots/app-store.png" loading="lazy" alt="1-Click App Store" />
+            <span class="gallery-badge">Catalog</span>
+          </div>
+          <div class="gallery-meta">
+            <h3>1-Click App Store &amp; .exe Deploy</h3>
+            <p>Install curated native services or upload custom <code>.exe</code> workloads with instant <code>*.localhost</code> routing.</p>
+            <div class="gallery-actions">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Catalog Recipes</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-category="network">
+          <div class="gallery-thumb" data-lightbox-src="screenshots/remote-tailscale-hub.png" data-gif-src="gifs/web.gif" data-lightbox-title="LAN &amp; Tailscale Remote Access Gateway" data-lightbox-desc="Automatic Local Wi-Fi LAN links alongside WireGuard Tailscale remote mesh endpoints.">
+            <img src="screenshots/remote-tailscale-hub.png" loading="lazy" alt="LAN and Tailscale Remote Access" />
+            <span class="gallery-badge">WireGuard Mesh</span>
+          </div>
+          <div class="gallery-meta">
+            <h3>LAN &amp; Tailscale Access Hub</h3>
+            <p>One-click URLs for phones on Wi-Fi or cellular Tailscale networks (<code>http://100.84.32.40/</code> &amp; <code>*.nip.io</code>).</p>
+            <div class="gallery-actions">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Zero Port Forwarding</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-category="network">
+          <div class="gallery-thumb" data-lightbox-src="screenshots/caddy-routing.png" data-gif-src="gifs/core%20soft.gif" data-lightbox-title="Caddy Dynamic Reverse Proxy" data-lightbox-desc="Programmatic Caddy REST routing table mapping subdomains to loopback-isolated workloads.">
+            <img src="screenshots/caddy-routing.png" loading="lazy" alt="Caddy Dynamic Reverse Proxy" />
+            <span class="gallery-badge">Port 80/443</span>
+          </div>
+          <div class="gallery-meta">
+            <h3>Caddy Dynamic Reverse Proxy</h3>
+            <p>Zero-reload routing managed via Caddy Admin REST API (<code>:2019</code>) with live proxy probes and Tailscale key linking.</p>
+            <div class="gallery-actions">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Dynamic Ingress</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-category="media">
+          <div class="gallery-thumb" data-lightbox-src="screenshots/video-streaming.png" data-gif-src="gifs/files.gif" data-lightbox-title="HTTP 206 Byte-Range Media Streaming" data-lightbox-desc="Instant playback and timeline seeking inside multi-gigabyte MKV and MP4 files.">
+            <img src="screenshots/video-streaming.png" loading="lazy" alt="HTTP 206 Byte-Range Streaming" />
+            <span class="gallery-badge">RFC 7233</span>
+          </div>
+          <div class="gallery-meta">
+            <h3>4K/1080p Byte-Range Streaming</h3>
+            <p>Stream huge MKV &amp; MP4 libraries smoothly to mobile browsers using native HTTP 206 Partial Content seeking.</p>
+            <div class="gallery-actions">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Instant Seek</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-category="media">
+          <div class="gallery-thumb" data-lightbox-src="screenshots/photos-memories.png" data-gif-src="gifs/photos.gif" data-lightbox-title="Photos &amp; Memories Timeline" data-lightbox-desc="Chronological timeline view with smartphone uploads, video indicators, and favorites starring.">
+            <img src="screenshots/photos-memories.png" loading="lazy" alt="Photos and Memories Gallery" />
+            <span class="gallery-badge">Photos Hub</span>
+          </div>
+          <div class="gallery-meta">
+            <h3>Photos &amp; Memories Gallery</h3>
+            <p>Self-hosted Google Photos alternative organized chronologically with 1-tap phone uploads, videos, and favorites.</p>
+            <div class="gallery-actions">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">EXIF Timeline</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-category="media">
+          <div class="gallery-thumb" data-lightbox-src="screenshots/ai-hub.png" data-gif-src="gifs/ai.gif" data-lightbox-title="Local AI Hub — Hermes 3 (8B)" data-lightbox-desc="100% offline LLM chat interface backed by native ollama.exe on loopback port 11434.">
+            <img src="screenshots/ai-hub.png" loading="lazy" alt="Local AI Inference Hub" />
+            <span class="gallery-badge">Ollama LLM</span>
+          </div>
+          <div class="gallery-meta">
+            <h3>Local AI Inference (Hermes 3)</h3>
+            <p>Private, offline conversational AI with temperature controls, conversation history, and OpenAI-compatible APIs.</p>
+            <div class="gallery-actions">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Port 11434</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-category="media">
+          <div class="gallery-thumb" data-lightbox-src="screenshots/minio-s3.png" data-gif-src="gifs/s3.gif" data-lightbox-title="MinIO S3 Object Storage" data-lightbox-desc="S3-compatible object buckets stored directly on local Windows NTFS drives.">
+            <img src="screenshots/minio-s3.png" loading="lazy" alt="MinIO S3 Object Storage" />
+            <span class="gallery-badge">S3 API</span>
+          </div>
+          <div class="gallery-meta">
+            <h3>MinIO S3 Object Storage</h3>
+            <p>Create and manage private Amazon S3-compatible buckets (<code>backups</code>, <code>media</code>, <code>models</code>) on local disks.</p>
+            <div class="gallery-actions">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">NTFS Backed</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-category="security">
+          <div class="gallery-thumb" data-lightbox-src="screenshots/postgres-explorer.png" data-gif-src="gifs/core%20soft.gif" data-lightbox-title="Portable PostgreSQL 16 &amp; Table Browser" data-lightbox-desc="Isolated read-only table inspection across multi-file Prisma schemas on loopback port 5432.">
+            <img src="screenshots/postgres-explorer.png" loading="lazy" alt="PostgreSQL 16 Database Explorer" />
+            <span class="gallery-badge">PostgreSQL 16</span>
+          </div>
+          <div class="gallery-meta">
+            <h3>PostgreSQL 16 &amp; Table Browser</h3>
+            <p>Embedded database on loopback <code>:5432</code> with SCRAM-SHA-256, Prisma migrations, and read-only SQL table inspection.</p>
+            <div class="gallery-actions">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Multi-File Prisma</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-category="security">
+          <div class="gallery-thumb" data-lightbox-src="screenshots/backups-recovery.png" data-gif-src="gifs/core%20soft.gif" data-lightbox-title="AES-256-GCM Backups &amp; Disaster Recovery" data-lightbox-desc="Encrypted .ownbase.bak archives with SHA-256 integrity hashes and one-click restore.">
+            <img src="screenshots/backups-recovery.png" loading="lazy" alt="AES-256 Backups and Recovery" />
+            <span class="gallery-badge">AES-256-GCM</span>
+          </div>
+          <div class="gallery-meta">
+            <h3>Encrypted Backups &amp; DR</h3>
+            <p>Snapshot PostgreSQL, configs, and secrets into authenticated <code>.ownbase.bak</code> archives with 1-click restore.</p>
+            <div class="gallery-actions">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">SHA-256 Verified</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-category="security">
+          <div class="gallery-thumb" data-lightbox-src="screenshots/api-docs-explorer.png" data-gif-src="gifs/core%20soft.gif" data-lightbox-title="Interactive API Docs &amp; OpenAPI 3.0 Explorer" data-lightbox-desc="Contract-driven REST API catalogue automatically generated from src/shared/contract/routes.ts.">
+            <img src="screenshots/api-docs-explorer.png" loading="lazy" alt="Interactive OpenAPI 3.0 Explorer" />
+            <span class="gallery-badge">OpenAPI 3.0</span>
+          </div>
+          <div class="gallery-meta">
+            <h3>Interactive API Docs &amp; RBAC</h3>
+            <p>Built-in OpenAPI 3.0 catalogue paired with Argon2id + JWT RBAC roles (<code>ROOT</code>, <code>OPERATOR</code>, <code>READ_ONLY</code>) and audit logs.</p>
+            <div class="gallery-actions">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Contract-Driven</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="gallery-card" data-category="security">
+          <div class="gallery-thumb" data-lightbox-src="screenshots/web-terminal.png" data-gif-src="gifs/core%20soft.gif" data-lightbox-title="Audited ConPTY PowerShell Terminal" data-lightbox-desc="Full Windows PowerShell console inside the browser protected by ROOT RBAC and WebSocket ticket auth.">
+            <img src="screenshots/web-terminal.png" loading="lazy" alt="Ownbase Native ConPTY Web Terminal" />
+            <span class="gallery-badge">ConPTY ROOT</span>
+          </div>
+          <div class="gallery-meta">
+            <h3>Native ConPTY Web Terminal</h3>
+            <p>Full interactive Windows PowerShell shell with single-use WebSocket tickets, 15-minute idle timeout, and audit logging.</p>
+            <div class="gallery-actions">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Windows ConPTY</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive Architecture Explorer -->
+    <section id="architecture" class="section container">
+      <div class="section-header">
+        <div class="section-tag">Interactive Blueprint</div>
+        <h2 class="section-title">Explore the Native Bare-Metal Stack</h2>
+        <p class="section-desc">
+          Click any component below to inspect its Win32 binary, loopback security boundary, port binding, and routing behavior.
+        </p>
+      </div>
+
+      <div class="arch-explorer" id="arch-explorer">
+        <div class="arch-diagram-panel">
+          <div>
+            <div class="arch-tier-label">Tier 1 &mdash; Edge Ingress &amp; Mesh Overlay</div>
+            <div class="arch-row">
+              <button type="button" class="arch-node active" data-arch="caddy">
+                <div class="arch-node-title">Caddy Edge Proxy</div>
+                <div class="arch-node-port">:80 / :443 / :2019</div>
+              </button>
+              <button type="button" class="arch-node" data-arch="tailscale">
+                <div class="arch-node-title">Tailscale WireGuard</div>
+                <div class="arch-node-port">100.64.0.0/10</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="arch-flow-arrow">&#8595; forward_auth &amp; dynamic reverse proxy &#8595;</div>
+
+          <div>
+            <div class="arch-tier-label">Tier 2 &mdash; Daemon Core &amp; Process Sandbox</div>
+            <div class="arch-row">
+              <button type="button" class="arch-node" data-arch="gateway">
+                <div class="arch-node-title">Ownbase API Gateway</div>
+                <div class="arch-node-port">127.0.0.1:3001</div>
+              </button>
+              <button type="button" class="arch-node" data-arch="supervisor">
+                <div class="arch-node-title">JobHost Supervisor</div>
+                <div class="arch-node-port">Win32 Job Objects</div>
+              </button>
+              <button type="button" class="arch-node" data-arch="postgres">
+                <div class="arch-node-title">PostgreSQL 16</div>
+                <div class="arch-node-port">127.0.0.1:5432</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="arch-flow-arrow">&#8595; loopback-isolated native workloads &#8595;</div>
+
+          <div>
+            <div class="arch-tier-label">Tier 3 &mdash; Cloud Storage, Media &amp; Local AI</div>
+            <div class="arch-row">
+              <button type="button" class="arch-node" data-arch="files">
+                <div class="arch-node-title">FileBrowser + Stream</div>
+                <div class="arch-node-port">127.0.0.1:8080</div>
+              </button>
+              <button type="button" class="arch-node" data-arch="photos">
+                <div class="arch-node-title">Photos &amp; Memories</div>
+                <div class="arch-node-port">:3001/photos</div>
+              </button>
+              <button type="button" class="arch-node" data-arch="ai">
+                <div class="arch-node-title">Ollama (Hermes 3)</div>
+                <div class="arch-node-port">127.0.0.1:11434</div>
+              </button>
+              <button type="button" class="arch-node" data-arch="minio">
+                <div class="arch-node-title">MinIO S3 Storage</div>
+                <div class="arch-node-port">127.0.0.1:9000</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="arch-inspector">
+          <div>
+            <div class="section-tag" style="margin-bottom: 0.65rem;">Component Inspector</div>
+            <h3 id="arch-insp-title" style="font-size: 1.3rem; color: #ffffff; margin-bottom: 0.65rem;">
+              Caddy v2.8 Edge Reverse Proxy
+            </h3>
+            <p id="arch-insp-desc" style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.6;">
+              Sole public/LAN ingress listener on ports 80 and 443. Dynamically commits wildcard subdomain routes via Admin REST API and enforces forward_auth.
+            </p>
+          </div>
+
+          <div class="inspector-kv">
+            <div class="kv-box">
+              <div class="kv-label">Binary / Runtime</div>
+              <div class="kv-value" id="arch-insp-bin">caddy.exe</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-label">Binding / Port</div>
+              <div class="kv-value" id="arch-insp-port">:80 / :443 (Admin :2019)</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-label">Security Scope</div>
+              <div class="kv-value" id="arch-insp-scope">LAN &amp; Tailscale (Profile: Any)</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-label">Route Pattern</div>
+              <div class="kv-value" id="arch-insp-url">http://localhost/ | *.&lt;IP&gt;.nip.io</div>
+            </div>
+          </div>
+
+          <a href="docs.html#overview" class="btn btn-secondary btn-sm" style="align-self: flex-start;">
+            Deep-Dive in Technical Docs &#8594;
+          </a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Core Engineering Features -->
+    <section id="features" class="section container">
       <div class="section-header">
         <div class="section-tag">Native Engineering</div>
-        <h2 class="section-title">Built for Bare-Metal Windows Performance</h2>
+        <h2 class="section-title">Why Bare-Metal Beats Virtual Machines</h2>
         <p class="section-desc">
-          No virtual machines. No Docker Desktop licenses. Just raw Windows speed, instant boots, and minimal RAM footprint.
+          Engineered around Win32 primitives so old laptops, mini-PCs, and workstations stay responsive 24/7.
         </p>
       </div>
 
       <div class="grid-3">
         <div class="card">
-          <div class="card-icon">⚡</div>
-          <h3>Zero Virtualization</h3>
-          <p>
-            Executes natively on Windows 10/11. Starts in under 2 seconds and uses a fraction of the RAM required by Linux VMs or Docker containers.
-          </p>
+          <div class="card-icon">&#9889;</div>
+          <h3>Zero Virtualization Tax</h3>
+          <p>Skips Docker Desktop, Hyper-V, and WSL2 completely. Saves 1.5&ndash;2.5 GB of fixed VM memory and reads Windows NTFS drives directly.</p>
         </div>
 
         <div class="card">
-          <div class="card-icon">📱</div>
-          <h3>Tailscale Remote Sync</h3>
-          <p>
-            Access your database, file streams, and photos from your mobile device anywhere in the world over encrypted WireGuard mesh tunnels.
-          </p>
+          <div class="card-icon">&#128274;</div>
+          <h3>Win32 Job Objects &amp; PathGuard</h3>
+          <p>Enforces hard RAM and CPU ceilings per service using <code>ownbase-jobhost.exe</code> and jails file reads against path traversal.</p>
         </div>
 
         <div class="card">
-          <div class="card-icon">📦</div>
-          <h3>Installer &amp; Portable</h3>
-          <p>
-            Choose between a Windows Service installer with desktop shortcuts and auto-firewall rules, or a standalone zero-install Portable EXE.
-          </p>
-        </div>
-
-        <div class="card">
-          <div class="card-icon">🐘</div>
+          <div class="card-icon">&#128024;</div>
           <h3>Embedded PostgreSQL 16</h3>
-          <p>
-            Pre-configured relational database initialized on loopback with scram-sha-256 security, automatic Prisma migrations, and SQL viewer.
-          </p>
+          <p>Initializes automatically on loopback <code>127.0.0.1:5432</code> with <code>scram-sha-256</code> auth, DPAPI keys, and Prisma schema migrations.</p>
         </div>
 
         <div class="card">
-          <div class="card-icon">🎬</div>
-          <h3>HTTP 206 Media Streaming</h3>
-          <p>
-            Native byte-range streaming engine plays multi-gigabyte 4K/1080p MKV, MP4, and WebM videos smoothly on phones without buffering.
-          </p>
+          <div class="card-icon">&#127916;</div>
+          <h3>HTTP 206 Video Streaming</h3>
+          <p>RFC 7233 partial-content range streaming lets phones and tablets scrub through multi-GB 4K/1080p MKV &amp; MP4 videos smoothly.</p>
         </div>
 
         <div class="card">
-          <div class="card-icon">📸</div>
-          <h3>Photos &amp; Memories Gallery</h3>
-          <p>
-            Chronological photo timeline, direct camera roll smartphone backups, full-screen lightbox modal, and favorite starring.
-          </p>
+          <div class="card-icon">&#128190;</div>
+          <h3>AES-256-GCM Disaster Recovery</h3>
+          <p>Creates encrypted <code>.ownbase.bak</code> archives of your database, config, and keys with SHA-256 verification and 1-click restore.</p>
         </div>
 
         <div class="card">
-          <div class="card-icon">🌐</div>
-          <h3>Caddy Reverse Proxy</h3>
-          <p>
-            Dynamic zero-config routing via Caddy's REST API. Automatically binds subdomains and wildcard domains (*.nip.io) without host edits.
-          </p>
-        </div>
-
-        <div class="card">
-          <div class="card-icon">🛡️</div>
-          <h3>Smart App Control Trust</h3>
-          <p>
-            Internal micro-services compiled via Microsoft's built-in csc.exe compiler, ensuring full Smart App Control compatibility.
-          </p>
-        </div>
-
-        <div class="card">
-          <div class="card-icon">💤</div>
+          <div class="card-icon">&#128164;</div>
           <h3>24/7 Power Persistence</h3>
-          <p>
-            Prevents Windows sleep and app suspension, allowing your personal server to continue running reliably with laptop lids closed.
-          </p>
+          <p>Blocks Windows sleep and suspension natively via <code>SetThreadExecutionState</code> and minimizes cleanly to the system tray.</p>
         </div>
       </div>
     </section>
 
-    <!-- Downloads Section -->
-    <section id="downloads" class="section container" style="border-top: 1px solid var(--border-subtle);">
+    <!-- Downloads & Packaging Switcher -->
+    <section id="downloads" class="section container">
       <div class="section-header">
         <div class="section-tag">Release Binaries</div>
         <h2 class="section-title">Download Ownbase for Windows</h2>
         <p class="section-desc">
-          Packages are generated with versioned naming for transparent tracking and clean updates.
+          Pick a permanent Windows Service installation or a zero-install Portable executable, or compile directly from source.
         </p>
+
+        <div style="margin-top: 1.5rem;">
+          <div class="mode-tabs" data-tab-group="download-mode">
+            <button type="button" class="mode-tab active" data-mode="packages">Prebuilt .exe Releases</button>
+            <button type="button" class="mode-tab" data-mode="source">Build from Source</button>
+          </div>
+        </div>
       </div>
 
-      <div class="grid-2" style="max-width: 950px; margin: 0 auto;">
-        <!-- Setup Wizard -->
-        <div class="card" style="text-align: center; border-color: rgba(59, 130, 246, 0.4);">
-          <div class="card-icon" style="margin: 0 auto 1.25rem;">💿</div>
-          <h3>Windows Setup Installer</h3>
-          <p style="margin-bottom: 1.5rem;">
-            Recommended for primary machines. Installs the Ownbase Windows Service, registers startup triggers,
-            creates start menu shortcuts, and configures Windows Firewall rules.
-          </p>
-          <div class="code-box" style="margin-bottom: 1.5rem; text-align: left;">
-            <div class="code-header">
-              <span>File: Ownbase-Setup-v0.1.0.exe</span>
-              <span class="brand-badge">NSIS Installer</span>
+      <div class="mode-panel active" data-tab-group="download-mode" data-mode="packages">
+        <div class="grid-2" style="max-width: 980px; margin: 0 auto;">
+          <div class="card" style="border-color: rgba(59, 130, 246, 0.45);">
+            <div class="card-icon">&#128191;</div>
+            <h3>Windows Setup Installer (Recommended)</h3>
+            <p style="margin-bottom: 1.25rem;">
+              Installs the resilient <code>NT SERVICE\Ownbase</code> daemon, registers Start Menu &amp; Desktop shortcuts, and configures Windows Firewall rules automatically.
+            </p>
+            <div class="code-box" style="margin-bottom: 1.35rem;">
+              <div class="code-header">
+                <span>Ownbase-Setup-0.1.0.exe</span>
+                <span class="brand-badge">NSIS x64</span>
+              </div>
+              <pre><code>Target: Windows 10 / 11 (x64)
+Service: NT SERVICE\Ownbase (Delayed Auto-Start)
+Data Root: %ProgramData%\Ownbase\</code></pre>
             </div>
-            <pre><code>Target: Windows 10 / 11 (x64)
-Architecture: Bare-Metal Native
-Service: NT SERVICE\Ownbase</code></pre>
+            <a href="https://github.com/rhmunna143/ownbase/releases" target="_blank" rel="noreferrer" class="btn btn-primary" style="width: 100%;">
+              Download Setup Installer (.exe) &#8599;
+            </a>
           </div>
-          <a href="https://github.com/rhmunna143/ownbase/releases" class="btn btn-primary" style="width: 100%; justify-content: center;">
-            Download Setup Installer (.exe)
-          </a>
-        </div>
 
-        <!-- Standalone Portable -->
-        <div class="card" style="text-align: center;">
-          <div class="card-icon" style="margin: 0 auto 1.25rem;">💼</div>
-          <h3>Standalone Portable Binary</h3>
-          <p style="margin-bottom: 1.5rem;">
-            Zero installation required. Self-contained single executable you can run from a USB flash drive or arbitrary folder
-            without administrative privileges.
-          </p>
-          <div class="code-box" style="margin-bottom: 1.5rem; text-align: left;">
-            <div class="code-header">
-              <span>File: Ownbase-Portable-v0.1.0.exe</span>
-              <span class="brand-badge">Portable</span>
+          <div class="card">
+            <div class="card-icon">&#128188;</div>
+            <h3>Standalone Portable Binary</h3>
+            <p style="margin-bottom: 1.25rem;">
+              Zero installation or registry changes. Carry your entire bare-metal server stack on a USB drive or run from any folder without elevated setup.
+            </p>
+            <div class="code-box" style="margin-bottom: 1.35rem;">
+              <div class="code-header">
+                <span>Ownbase-Portable-0.1.0.exe</span>
+                <span class="brand-badge purple">Portable x64</span>
+              </div>
+              <pre><code>Target: Windows 10 / 11 (x64)
+Data Root: ./data/ (Self-Contained)
+Registry: Zero Writes (100% Isolated)</code></pre>
             </div>
-            <pre><code>Target: Windows 10 / 11 (x64)
-Data Directory: ./data/
-Registry: None (100% Isolated)</code></pre>
+            <a href="https://github.com/rhmunna143/ownbase/releases" target="_blank" rel="noreferrer" class="btn btn-secondary" style="width: 100%;">
+              Download Portable Executable (.exe) &#8599;
+            </a>
           </div>
-          <a href="https://github.com/rhmunna143/ownbase/releases" class="btn btn-secondary" style="width: 100%; justify-content: center;">
-            Download Portable Executable (.exe)
-          </a>
+        </div>
+      </div>
+
+      <div class="mode-panel" data-tab-group="download-mode" data-mode="source">
+        <div class="code-box" style="max-width: 820px; margin: 0 auto;">
+          <div class="code-header">
+            <span>PowerShell / Terminal &mdash; Clone &amp; Package Ownbase (Node.js 18+)</span>
+            <button type="button" class="copy-btn">Copy</button>
+          </div>
+          <pre><code>git clone https://github.com/rhmunna143/ownbase.git
+cd ownbase
+npm install
+npm run prisma:generate
+npm run dist:all
+
+# Output binaries &amp; SHA-256 manifest in release\:
+# - release\Ownbase-Setup-0.1.0.exe
+# - release\Ownbase-Portable-0.1.0.exe
+# - release\SHA256SUMS.txt</code></pre>
         </div>
       </div>
     </section>
 
-    <!-- Quick Tailscale Guide -->
-    <section class="section container" style="border-top: 1px solid var(--border-subtle);">
+    <!-- Interactive Tailscale Remote Access Section -->
+    <section class="section container">
       <div class="section-header">
-        <div class="section-tag">Remote Networking</div>
+        <div class="section-tag">Remote Mesh VPN</div>
         <h2 class="section-title">Mobile Access via Tailscale in 60 Seconds</h2>
         <p class="section-desc">
-          Connect your iPhone or Android phone to your home server from coffee shops or cellular networks without public port forwarding.
+          Connect your iPhone, Android, or remote laptop securely without router port forwarding.
         </p>
       </div>
 
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-icon">1️⃣</div>
-          <h3>Install Tailscale</h3>
-          <p>
-            Download the Tailscale client on your Windows PC and on your smartphone. Log in with the same account to join your private mesh.
-          </p>
+      <div class="tailscale-tool">
+        <h3 style="font-size: 1.15rem; color: #ffffff;">Interactive Tailscale Endpoint Previewer</h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.3rem;">
+          Enter your Windows PC&apos;s Tailscale IPv4 address (e.g. <code>100.84.32.40</code>) to preview your private global endpoints:
+        </p>
+
+        <div class="ip-input-row">
+          <label for="tailscale-ip-input" style="font-size: 0.85rem; color: var(--text-secondary);">PC Tailscale IP:</label>
+          <input id="tailscale-ip-input" class="ip-input" type="text" value="100.84.32.40" placeholder="100.x.y.z" />
+          <a href="docs.html#tailscale" class="btn btn-secondary btn-sm">Full Tailscale Guide &#8594;</a>
         </div>
 
-        <div class="card">
-          <div class="card-icon">2️⃣</div>
-          <h3>Configure Firewall</h3>
-          <p>
-            Run our single PowerShell firewall rule so Windows Defender allows incoming packets across the Tailscale interface.
-          </p>
+        <div class="generated-endpoints">
+          <div class="endpoint-chip">
+            <span>Main Gateway Hub</span>
+            <code data-ts-template="http://{IP}/">http://100.84.32.40/</code>
+          </div>
+          <div class="endpoint-chip">
+            <span>FileBrowser &amp; 4K Streamer</span>
+            <code data-ts-template="http://files.{IP}.nip.io">http://files.100.84.32.40.nip.io</code>
+          </div>
+          <div class="endpoint-chip">
+            <span>Photos &amp; Memories</span>
+            <code data-ts-template="http://photos.{IP}.nip.io">http://photos.100.84.32.40.nip.io</code>
+          </div>
+          <div class="endpoint-chip">
+            <span>Local AI (Hermes 3)</span>
+            <code data-ts-template="http://ai.{IP}.nip.io">http://ai.100.84.32.40.nip.io</code>
+          </div>
+          <div class="endpoint-chip">
+            <span>MinIO S3 Console</span>
+            <code data-ts-template="http://s3.{IP}.nip.io">http://s3.100.84.32.40.nip.io</code>
+          </div>
         </div>
 
-        <div class="card">
-          <div class="card-icon">3️⃣</div>
-          <h3>Connect from Mobile</h3>
-          <p>
-            Open your mobile browser and enter your PC's Tailscale IP (e.g. <code>http://100.85.12.34/</code>) to manage your server anywhere.
-          </p>
-        </div>
-      </div>
-
-      <div class="code-box" style="max-width: 850px; margin: 2.5rem auto 0;">
-        <div class="code-header">
-          <span>PowerShell (Administrator) — Allow Tailscale Mesh Subnet</span>
-          <button class="copy-btn">Copy</button>
-        </div>
-        <pre><code>New-NetFirewallRule -Name "Ownbase-Tailscale-Inbound" `
+        <div class="code-box" style="margin-top: 1.5rem; margin-bottom: 0;">
+          <div class="code-header">
+            <span>PowerShell (Administrator) &mdash; Required Firewall Rule (-Profile Any for Tailscale Adapter)</span>
+            <button type="button" class="copy-btn">Copy</button>
+          </div>
+          <pre><code>New-NetFirewallRule -Name "Ownbase-Tailscale-Inbound" `
     -DisplayName "Ownbase Tailscale Remote Access" `
     -Direction Inbound `
     -Protocol TCP `
@@ -273,19 +780,47 @@ Registry: None (100% Isolated)</code></pre>
     -RemoteAddress 100.64.0.0/10 `
     -Action Allow `
     -Profile Any</code></pre>
+        </div>
       </div>
     </section>
   </main>
 
+  <!-- Universal Lightbox Modal -->
+  <div class="lightbox-backdrop" id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-dialog">
+      <div class="lightbox-header">
+        <span class="lightbox-title" id="lightbox-title">Ownbase Preview</span>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button type="button" class="studio-toggle-btn" id="lightbox-gif-btn" style="display: none;">Play Live GIF</button>
+          <button type="button" class="lightbox-close" id="lightbox-prev" aria-label="Previous image">&#8592;</button>
+          <button type="button" class="lightbox-close" id="lightbox-next" aria-label="Next image">&#8594;</button>
+          <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close lightbox">&#10005;</button>
+        </div>
+      </div>
+      <div class="lightbox-media">
+        <img id="lightbox-img" src="" alt="" />
+      </div>
+      <div class="lightbox-footer">
+        <span id="lightbox-desc"></span>
+        <span style="font-family: var(--font-mono); font-size: 0.75rem;">Esc to close &bull; &#8592;/&#8594; to navigate</span>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="back-to-top" aria-label="Scroll back to top">&#8593;</button>
+
   <!-- Footer -->
   <footer>
     <div class="container">
-      <p style="margin-bottom: 0.5rem;">
-        <strong>Ownbase</strong> — Engineered by <a href="mailto:rhmunna19@gmail.com">rhmunna143</a>. Released under the MIT License.
+      <p style="margin-bottom: 0.5rem; color: var(--text-primary);">
+        <strong>Ownbase</strong> &mdash; Engineered by <a href="mailto:rhmunna19@gmail.com">rhmunna143</a>. Released under the MIT License.
       </p>
-      <p style="color: var(--text-muted); font-size: 0.85rem;">
-        Documentation and landing website deployed via GitHub Pages.
-        <a href="https://github.com/rhmunna143/ownbase" target="_blank" rel="noreferrer" style="margin-left: 0.5rem;">GitHub Repository</a>
+      <p style="font-size: 0.85rem;">
+        <a href="https://ownbase.rabbihaque.dev/">ownbase.rabbihaque.dev</a> &bull;
+        <a href="docs.html">Documentation</a> &bull;
+        <a href="https://youtu.be/uD71oP01_40" target="_blank" rel="noreferrer">Walkthrough Video</a> &bull;
+        <a href="https://docs.google.com/presentation/d/17-O5Px0_k-yWhcVpF01SSZy6kXYQyjtmzfEt5k72LhM/edit?usp=sharing" target="_blank" rel="noreferrer">Presentation Slides</a> &bull;
+        <a href="https://github.com/rhmunna143/ownbase" target="_blank" rel="noreferrer">GitHub Repository</a>
       </p>
     </div>
   </footer>
@@ -293,4 +828,3 @@ Registry: None (100% Isolated)</code></pre>
   <script src="app.js"></script>
 </body>
 </html>
-

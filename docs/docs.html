@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentation - Ownbase Windows Server Platform</title>
-  <meta name="description" content="Comprehensive documentation, Tailscale setup, architecture guides, and troubleshooting for Ownbase." />
+  <title>Documentation — Ownbase Bare-Metal Windows Cloud Platform</title>
+  <meta name="description" content="Complete technical documentation, visual walkthroughs, Tailscale remote setup, Caddy routing, PostgreSQL 16, security, API reference, and troubleshooting for Ownbase." />
+  <link rel="canonical" href="https://ownbase.rabbihaque.dev/docs.html" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
 </head>
 <body>
+  <div class="reading-progress" aria-hidden="true"></div>
 
   <!-- Navigation -->
   <header class="navbar">
@@ -19,16 +21,22 @@
         <span class="brand-badge">Docs</span>
       </a>
 
-      <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
+      <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
 
       <ul class="nav-links">
         <li><a href="index.html">Home</a></li>
         <li><a href="docs.html" class="active">Documentation</a></li>
         <li><a href="#tailscale">Tailscale Setup</a></li>
+        <li><a href="#api-reference">REST API</a></li>
         <li><a href="#troubleshooting">Troubleshooting</a></li>
         <li>
+          <a href="https://youtu.be/uD71oP01_40" class="btn btn-video btn-sm" target="_blank" rel="noreferrer">
+            &#9654; Walkthrough
+          </a>
+        </li>
+        <li>
           <a href="https://github.com/rhmunna143/ownbase" class="btn btn-secondary btn-sm" target="_blank" rel="noreferrer">
-            GitHub ↗
+            GitHub &#8599;
           </a>
         </li>
       </ul>
@@ -37,13 +45,24 @@
 
   <!-- Docs Layout -->
   <div class="container docs-page">
+    <!-- Mobile Drawer Trigger -->
+    <button type="button" class="btn btn-secondary docs-sidebar-toggle">
+      <span>Browse Documentation Sections</span>
+      <span>&#9776;</span>
+    </button>
+
     <!-- Sticky Sidebar -->
     <aside class="docs-sidebar">
+      <div class="docs-search-wrap">
+        <input id="docs-search" class="docs-search" type="search" placeholder="Search documentation..." aria-label="Search documentation" />
+        <span class="search-shortcut">/</span>
+      </div>
+
       <div class="sidebar-title">Getting Started</div>
       <ul class="sidebar-menu">
         <li><a href="#overview" class="active">Overview &amp; Architecture</a></li>
         <li><a href="#requirements">System Requirements</a></li>
-        <li><a href="#installation">Installation Options</a></li>
+        <li><a href="#installation">Installation &amp; App Store</a></li>
       </ul>
 
       <div class="sidebar-title">Networking &amp; Access</div>
@@ -57,13 +76,15 @@
       <ul class="sidebar-menu">
         <li><a href="#postgres">PostgreSQL 16 Cluster</a></li>
         <li><a href="#file-streaming">Byte-Range Media Streaming</a></li>
-        <li><a href="#photos-hub">Google Photos &amp; Memories</a></li>
-        <li><a href="#process-supervisor">Native Process Supervisor</a></li>
+        <li><a href="#photos-hub">Photos &amp; Memories Hub</a></li>
+        <li><a href="#ai-s3">Local AI (Hermes 3) &amp; MinIO S3</a></li>
+        <li><a href="#process-supervisor">Win32 Process Supervisor</a></li>
       </ul>
 
-      <div class="sidebar-title">Developer &amp; Support</div>
+      <div class="sidebar-title">Security, API &amp; Ops</div>
       <ul class="sidebar-menu">
-        <li><a href="#api-reference">REST API &amp; OpenAPI Spec</a></li>
+        <li><a href="#security-backups">RBAC Auth &amp; AES-256 Backups</a></li>
+        <li><a href="#api-reference">REST API &amp; OpenAPI 3.0</a></li>
         <li><a href="#building-source">Building from Source</a></li>
         <li><a href="#troubleshooting">Troubleshooting &amp; FAQ</a></li>
         <li><a href="#developer-info">Developer &amp; License</a></li>
@@ -72,107 +93,164 @@
 
     <!-- Main Docs Content -->
     <main class="docs-body">
+      <div id="docs-search-empty" class="callout callout-warning" style="display: none;">
+        No documentation sections match your search query. Clear the search box to restore all sections.
+      </div>
+
       <!-- Section: Overview -->
       <section id="overview">
         <h2>Overview &amp; Architecture</h2>
         <p>
-          Ownbase transforms any standard Windows 10 or Windows 11 computer into a self-hosted cloud server platform.
-          Unlike traditional server orchestration platforms that rely on Linux virtualization (WSL2, Docker Desktop, Hyper-V),
-          Ownbase operates directly on bare-metal Windows using native Win32 executables.
+          <strong>Ownbase</strong> transforms any Windows 10 or Windows 11 PC into a self-hosted cloud server appliance without
+          Docker Desktop, WSL2, or Hyper-V. All workloads execute natively as Win32 processes supervised directly on bare metal.
         </p>
 
         <div class="callout">
-          <strong>Key Architectural Advantage:</strong> By bypassing virtualization, Ownbase consumes under 150 MB of base RAM,
-          boots in under 2 seconds, and accesses Windows storage drives directly without filesystem translation penalties.
+          <strong>Key Architectural Advantage:</strong> Bypassing Linux virtualization keeps idle base memory under 150 MB,
+          boots in under 2 seconds, and allows direct NTFS disk access with zero container filesystem overhead.
         </div>
+
+        <figure class="doc-figure">
+          <div class="doc-figure-media"
+            data-lightbox-src="screenshots/dashboard-overview.png"
+            data-gif-src="gifs/core%20soft.gif"
+            data-lightbox-title="Ownbase Desktop Dashboard"
+            data-lightbox-desc="9-step boot telemetry, embedded PostgreSQL 16 status, Caddy reverse proxy, and self-diagnosis checks.">
+            <img src="screenshots/dashboard-overview.png" alt="Ownbase Desktop Dashboard Overview" />
+          </div>
+          <figcaption>
+            <span>Ownbase Desktop Dashboard showing the 9-step bootstrap architecture and live system verification.</span>
+            <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+          </figcaption>
+        </figure>
 
         <h3>Core Subsystems</h3>
         <ul>
-          <li><strong>Edge Ingress:</strong> Caddy v2.8 reverse proxy handling HTTP (:80) and HTTPS (:443) ingress and dynamic domain routing.</li>
-          <li><strong>API Gateway:</strong> Express/Node REST daemon listening strictly on loopback (:3001) for security isolation.</li>
-          <li><strong>Database Engine:</strong> Portable PostgreSQL 16 initialized on loopback (:5432) with SCRAM-SHA-256 and Prisma ORM.</li>
-          <li><strong>Mesh Overlay:</strong> Tailscale WireGuard integration for zero-config remote access across cellular and external networks.</li>
-          <li><strong>Storage &amp; Streaming:</strong> FileBrowser with HTTP 206 Byte-Range streaming for instant video playback on mobile devices.</li>
-          <li><strong>Photos Hub:</strong> Timeline photo gallery, favorites system, and smartphone camera roll sync.</li>
+          <li><strong>Edge Ingress:</strong> Caddy v2.8 reverse proxy listening on ports <code>:80</code> and <code>:443</code> with Admin API on <code>:2019</code>.</li>
+          <li><strong>API Gateway Daemon:</strong> Node.js REST &amp; WebSocket daemon bound strictly to loopback (<code>127.0.0.1:3001</code>).</li>
+          <li><strong>Database Engine:</strong> Embedded PostgreSQL 16 initialized on loopback (<code>127.0.0.1:5432</code>) with <code>scram-sha-256</code> and multi-file Prisma ORM schemas.</li>
+          <li><strong>Process Supervisor:</strong> <code>ownbase-jobhost.exe</code> (.NET Win32 Job Object host) with memory limits, CPU rate caps, crash backoff, and circuit breakers.</li>
+          <li><strong>Storage &amp; Streaming:</strong> FileBrowser storage + RFC 7233 HTTP 206 Byte-Range streaming + MinIO S3 buckets + Photos &amp; Memories Hub.</li>
+          <li><strong>Local AI &amp; Mesh Overlay:</strong> Native Ollama (Hermes 3 8B) inference on <code>127.0.0.1:11434</code> + Tailscale WireGuard mesh networking.</li>
         </ul>
+
+        <p>
+          Prefer video or slides? Watch the full platform walkthrough on YouTube:
+          <a href="https://youtu.be/uD71oP01_40" target="_blank" rel="noreferrer" style="color: var(--accent-cyan);">https://youtu.be/uD71oP01_40 &#8599;</a>
+          &bull; View the Presentation Slide Deck:
+          <a href="https://docs.google.com/presentation/d/17-O5Px0_k-yWhcVpF01SSZy6kXYQyjtmzfEt5k72LhM/edit?usp=sharing" target="_blank" rel="noreferrer" style="color: var(--accent-cyan);">Google Slides &#8599;</a>
+        </p>
       </section>
 
       <!-- Section: Requirements -->
       <section id="requirements">
         <h2>System Requirements</h2>
-        <p>Ownbase is designed to run efficiently on any modern Windows system, from compact mini-PCs to powerful desktop workstations:</p>
+        <p>Ownbase is engineered to run smoothly on mini-PCs, repurposed laptops, and desktop workstations:</p>
         <ul>
-          <li><strong>Operating System:</strong> Windows 10 (Build 19041+) or Windows 11 (64-bit).</li>
-          <li><strong>Processor:</strong> x64 Dual-Core CPU (Intel Core i3 / AMD Ryzen 3 or higher recommended).</li>
-          <li><strong>Memory:</strong> 4 GB RAM minimum (8 GB+ recommended if running local AI models with Ollama).</li>
-          <li><strong>Disk Space:</strong> 500 MB free space for core engines; additional space for your personal files and databases.</li>
-          <li><strong>Network:</strong> Local Wi-Fi or Ethernet; Tailscale account for remote mobile access.</li>
+          <li><strong>Operating System:</strong> Windows 10 (Build 19041+) or Windows 11 (64-bit / x64).</li>
+          <li><strong>Processor:</strong> Dual-core x64 CPU (Intel Core i3 / AMD Ryzen 3 or higher recommended).</li>
+          <li><strong>Memory:</strong> 4 GB RAM minimum (8 GB+ recommended when running local LLMs with Ollama).</li>
+          <li><strong>Disk Space:</strong> ~500 MB for runtime binaries plus your personal storage drives (<code>C:\</code>, <code>D:\</code>, etc.).</li>
+          <li><strong>Network:</strong> Local Wi-Fi / Ethernet, plus Tailscale client for remote cellular/internet access.</li>
         </ul>
       </section>
 
       <!-- Section: Installation -->
       <section id="installation">
-        <h2>Installation Options</h2>
-        <p>Ownbase provides two packaging formats to accommodate different usage workflows:</p>
+        <h2>Installation &amp; App Store</h2>
+        <p>Choose between a persistent Windows Service installation or a self-contained Portable binary:</p>
 
-        <h3>1. Windows Setup Installer (NSIS)</h3>
-        <p>
-          The recommended setup for a dedicated home or office server. The installer creates a managed Windows Service
-          (<code>NT SERVICE\Ownbase</code>), configures Windows Firewall automatically, creates desktop and start menu shortcuts,
-          and sets up background delayed autostart.
-        </p>
-        <div class="code-box">
-          <div class="code-header">
-            <span>Installed Path Structure</span>
-          </div>
-          <pre><code>%LocalAppData%\Programs\ownbase\     # Binaries and desktop shell
-%ProgramData%\Ownbase\              # PostgreSQL data, secrets, and runtimes</code></pre>
+        <div class="mode-tabs" data-tab-group="docs-install-mode">
+          <button type="button" class="mode-tab active" data-mode="nsis">NSIS Setup Installer</button>
+          <button type="button" class="mode-tab" data-mode="portable">Portable Executable</button>
         </div>
 
-        <h3>2. Standalone Portable Executable</h3>
-        <p>
-          A single executable that runs immediately without administrative privileges or registry writes. All configuration,
-          databases, and logs are kept isolated in a <code>./data/</code> directory adjacent to the executable.
-        </p>
-        <div class="code-box">
-          <div class="code-header">
-            <span>Portable Path Structure</span>
+        <div class="mode-panel active" data-tab-group="docs-install-mode" data-mode="nsis">
+          <h3>1. Windows Setup Installer (<code>Ownbase-Setup-0.1.0.exe</code>)</h3>
+          <p>
+            Ideal for dedicated always-on home or office servers. Registers <code>NT SERVICE\Ownbase</code> with delayed auto-start,
+            configures Windows Firewall rules automatically via <code>installer/firewall-rules.ps1</code>, and adds desktop shortcuts.
+          </p>
+          <div class="code-box">
+            <div class="code-header"><span>Installed Layout</span></div>
+            <pre><code>%LocalAppData%\Programs\ownbase\     # Desktop shell &amp; bundled native runtimes
+%ProgramData%\Ownbase\              # PostgreSQL 16 cluster, DPAPI secrets, backups</code></pre>
           </div>
-          <pre><code>Ownbase-Portable-v0.1.0.exe
-└── data\                           # 100% self-contained data directory</code></pre>
         </div>
+
+        <div class="mode-panel" data-tab-group="docs-install-mode" data-mode="portable">
+          <h3>2. Standalone Portable (<code>Ownbase-Portable-0.1.0.exe</code>)</h3>
+          <p>
+            Runs immediately with zero Windows Registry writes or installation steps. All configuration, databases, and logs reside
+            inside an isolated <code>./data/</code> folder next to the executable.
+          </p>
+          <div class="code-box">
+            <div class="code-header"><span>Portable Layout</span></div>
+            <pre><code>Ownbase-Portable-0.1.0.exe
+└── data\                           # Self-contained DB, config, secrets &amp; logs</code></pre>
+          </div>
+        </div>
+
+        <h3>1-Click Native App Store &amp; Service Grid</h3>
+        <p>
+          Once running, you can install additional native services (Redis, PocketBase, Syncthing, Web Terminal, Tailscale Mesh VPN, Node.js, FastAPI)
+          or upload custom <code>.exe</code> applications straight from the App Store:
+        </p>
+
+        <figure class="doc-figure">
+          <div class="doc-figure-media"
+            data-lightbox-src="screenshots/app-store.png"
+            data-gif-src="gifs/core%20soft.gif"
+            data-lightbox-title="1-Click Native App Store &amp; Template Hub"
+            data-lightbox-desc="Deploy curated native Windows engines or upload custom .exe binaries with automatic Caddy routing.">
+            <img src="screenshots/app-store.png" loading="lazy" alt="Ownbase 1-Click App Store" />
+          </div>
+          <figcaption>
+            <span>1-Click App Store &amp; Template Hub with instant <code>*.localhost</code> reverse proxy integration.</span>
+            <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+          </figcaption>
+        </figure>
       </section>
 
       <!-- Section: Tailscale -->
       <section id="tailscale">
         <h2>Tailscale VPN Remote &amp; Mobile Access</h2>
         <p>
-          With Tailscale integration, you can securely access your Ownbase server from your iPhone, Android phone, or another laptop
-          from anywhere in the world without configuring port forwarding on your home router or exposing ports to the public internet.
+          Access your Ownbase server securely from iPhone, Android, or remote computers over WireGuard without router port forwarding
+          or public IP exposure.
         </p>
 
         <div class="callout callout-warning">
-          <strong>Important Windows Rule:</strong> Windows Defender Firewall treats the virtual Tailscale network adapter as a
-          <strong>Public</strong> network by default. If your firewall rule only allows <em>Private</em> networks, Tailscale traffic will be silently dropped!
+          <strong>Critical Windows Networking Note:</strong> Windows Firewall assigns the Tailscale virtual network interface to the
+          <strong>Public</strong> profile by default. Firewall rules scoped only to <code>-Profile Private</code> will silently drop mobile requests!
+          Ownbase&apos;s updated firewall scripts enforce <code>-Profile Any</code> alongside explicit Tailscale CGNAT subnet rules (<code>100.64.0.0/10</code>).
         </div>
 
-        <h3>Step-by-Step Setup</h3>
+        <figure class="doc-figure">
+          <div class="doc-figure-media"
+            data-lightbox-src="screenshots/remote-tailscale-hub.png"
+            data-gif-src="gifs/web.gif"
+            data-lightbox-title="LAN &amp; Tailscale Mesh Remote Gateway"
+            data-lightbox-desc="Simultaneous Local Wi-Fi (192.168.0.133) and Tailscale Mesh VPN (100.84.32.40) access links.">
+            <img src="screenshots/remote-tailscale-hub.png" loading="lazy" alt="Ownbase LAN and Tailscale Access Panel" />
+          </div>
+          <figcaption>
+            <span>Simultaneous Local Network (Wi-Fi/LAN) &amp; Tailscale Anywhere access dashboard.</span>
+            <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+          </figcaption>
+        </figure>
+
+        <h3>Step-by-Step Mobile Setup</h3>
         <ol>
-          <li>
-            <strong>Install Tailscale on PC:</strong> Download and install Tailscale for Windows, sign in with your account, and verify your assigned <code>100.x.y.z</code> IPv4 address.
-          </li>
-          <li>
-            <strong>Install Tailscale on Mobile:</strong> Download the Tailscale app on your phone (App Store or Google Play) and sign in using the <strong>same account</strong>.
-          </li>
-          <li>
-            <strong>Apply Windows Firewall Rule:</strong> Open an elevated PowerShell session (Run as Administrator) and execute:
-          </li>
+          <li><strong>Windows Host:</strong> Install Tailscale on Windows (or connect inside <em>Websites &amp; Domains</em> using a Tailscale Auth Key <code>tskey-auth-...</code>) and note your <code>100.x.y.z</code> IP.</li>
+          <li><strong>Mobile Client:</strong> Install Tailscale on iOS or Android and sign in with the same account.</li>
+          <li><strong>Firewall Rule (Admin PowerShell):</strong> Ensure inbound ports are permitted across <code>-Profile Any</code>:</li>
         </ol>
 
         <div class="code-box">
           <div class="code-header">
-            <span>PowerShell (Run as Administrator)</span>
-            <button class="copy-btn">Copy</button>
+            <span>PowerShell (Administrator)</span>
+            <button type="button" class="copy-btn">Copy</button>
           </div>
           <pre><code>New-NetFirewallRule -Name "Ownbase-Tailscale-Inbound" `
     -DisplayName "Ownbase Tailscale Remote Access" `
@@ -185,24 +263,27 @@
     -Profile Any</code></pre>
         </div>
 
-        <h3>Accessing from Mobile Browser</h3>
-        <p>
-          Make sure Tailscale is <strong>Connected</strong> (active VPN indicator) on your phone. Then open your mobile browser (Safari, Chrome, Firefox) and navigate directly to:
-        </p>
-        <div class="code-box">
-          <div class="code-header">
-            <span>Mobile Browser URL</span>
+        <div class="tailscale-tool" style="margin-top: 1.5rem;">
+          <h4 style="color: #ffffff; margin-bottom: 0.35rem;">Live Mobile URL Previewer</h4>
+          <p style="font-size: 0.86rem; margin-bottom: 0.75rem;">Test your Tailscale IPv4 address below to copy the exact mobile links:</p>
+          <div class="ip-input-row" style="margin: 0.5rem 0 1rem;">
+            <input id="tailscale-ip-input" class="ip-input" type="text" value="100.84.32.40" placeholder="100.x.y.z" />
           </div>
-          <pre><code>http://&lt;your-pc-tailscale-ip&gt;/    # Example: http://100.85.12.34/</code></pre>
+          <div class="generated-endpoints">
+            <div class="endpoint-chip"><span>Main Hub</span><code data-ts-template="http://{IP}/">http://100.84.32.40/</code></div>
+            <div class="endpoint-chip"><span>Files &amp; Streaming</span><code data-ts-template="http://files.{IP}.nip.io">http://files.100.84.32.40.nip.io</code></div>
+            <div class="endpoint-chip"><span>Photos Hub</span><code data-ts-template="http://photos.{IP}.nip.io">http://photos.100.84.32.40.nip.io</code></div>
+            <div class="endpoint-chip"><span>Local AI</span><code data-ts-template="http://ai.{IP}.nip.io">http://ai.100.84.32.40.nip.io</code></div>
+          </div>
         </div>
       </section>
 
       <!-- Section: Firewall -->
       <section id="firewall">
-        <h2>Windows Firewall Rules</h2>
+        <h2>Windows Firewall &amp; Network Isolation</h2>
         <p>
-          Ownbase relies on Caddy as its sole external ingress gateway on ports <strong>80 (HTTP)</strong> and <strong>443 (HTTPS)</strong>.
-          All internal microservices (Postgres, daemon, terminal) bind strictly to loopback (<code>127.0.0.1</code>) for security hardening.
+          Ownbase enforces strict loopback isolation (<code>127.0.0.1</code>) for databases and internal workers. Only Caddy Edge Proxy
+          listens for inbound LAN and Tailscale traffic:
         </p>
 
         <div class="table-wrapper">
@@ -211,40 +292,46 @@
               <tr>
                 <th>Port</th>
                 <th>Protocol</th>
-                <th>Purpose</th>
-                <th>Allowed Scope</th>
+                <th>Component</th>
+                <th>Scope &amp; Firewall Profile</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>80</strong></td>
                 <td>TCP</td>
-                <td>Caddy HTTP Web Dashboard &amp; Reverse Proxy</td>
-                <td>LAN &amp; Tailscale (Profile: Any)</td>
+                <td>Caddy HTTP Gateway &amp; Dashboard Ingress</td>
+                <td>LAN &amp; Tailscale (<code>-Profile Any</code>)</td>
               </tr>
               <tr>
                 <td><strong>443</strong></td>
                 <td>TCP</td>
                 <td>Caddy HTTPS TLS Reverse Proxy</td>
-                <td>LAN &amp; Tailscale (Profile: Any)</td>
+                <td>LAN &amp; Tailscale (<code>-Profile Any</code>)</td>
               </tr>
               <tr>
                 <td><strong>3001</strong></td>
                 <td>TCP</td>
-                <td>Ownbase Internal REST API Daemon</td>
-                <td>Loopback only (127.0.0.1)</td>
+                <td>Ownbase Daemon REST API &amp; Web UI</td>
+                <td>Loopback (<code>127.0.0.1</code>) &amp; Tailscale Mesh Rule</td>
               </tr>
               <tr>
                 <td><strong>5432</strong></td>
                 <td>TCP</td>
-                <td>PostgreSQL 16 Relational Database Engine</td>
-                <td>Loopback only (127.0.0.1)</td>
+                <td>PostgreSQL 16 Relational Cluster</td>
+                <td>Loopback Only (<code>127.0.0.1</code>)</td>
               </tr>
               <tr>
                 <td><strong>8080</strong></td>
                 <td>TCP</td>
                 <td>Native FileBrowser Storage Engine</td>
-                <td>Loopback (Proxied via files.*)</td>
+                <td>Loopback (Proxied via <code>files.*</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>9000 / 11434</strong></td>
+                <td>TCP</td>
+                <td>MinIO S3 Storage / Ollama AI Inference</td>
+                <td>Loopback (Proxied via <code>s3.*</code> &amp; <code>ai.*</code>)</td>
               </tr>
             </tbody>
           </table>
@@ -253,105 +340,311 @@
 
       <!-- Section: Caddy Routing -->
       <section id="caddy-routing">
-        <h2>Caddy Ingress &amp; Routing</h2>
+        <h2>Caddy Ingress &amp; Wildcard Subdomains</h2>
         <p>
-          Ownbase integrates the official Caddy reverse proxy engine. When new services or custom subdomains are created,
-          Ownbase programmatically commits dynamic routing rules via Caddy's Admin REST API (port 2019):
+          Ownbase integrates <code>caddy.exe</code> with programmatic Admin API synchronization (port <code>2019</code>).
+          When services are registered or your Tailscale/LAN IP changes, Caddy commits live zero-downtime route updates with
+          forward authentication:
         </p>
+
+        <figure class="doc-figure">
+          <div class="doc-figure-media"
+            data-lightbox-src="screenshots/caddy-routing.png"
+            data-gif-src="gifs/core%20soft.gif"
+            data-lightbox-title="Caddy Dynamic Reverse Proxy &amp; Tailscale Mesh"
+            data-lightbox-desc="8 active routes synchronized through Caddy's REST Admin API (:2019).">
+            <img src="screenshots/caddy-routing.png" loading="lazy" alt="Caddy Dynamic Reverse Proxy Routes" />
+          </div>
+          <figcaption>
+            <span>Websites &amp; Domains panel managing <code>*.localhost</code> and wildcard <code>*.nip.io</code> routes.</span>
+            <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+          </figcaption>
+        </figure>
+
         <ul>
-          <li><code>hub.&lt;IP&gt;.nip.io</code> or <code>http://&lt;IP&gt;/</code> &rarr; Main Hub Dashboard &amp; REST Gateway</li>
-          <li><code>files.&lt;IP&gt;.nip.io</code> &rarr; FileBrowser cloud storage with media streaming</li>
-          <li><code>photos.&lt;IP&gt;.nip.io</code> &rarr; Photos Hub &amp; mobile camera roll backup</li>
-          <li><code>ai.&lt;IP&gt;.nip.io</code> &rarr; Ollama LLM inference engine</li>
-          <li><code>s3.&lt;IP&gt;.nip.io</code> &rarr; MinIO Amazon S3-compatible bucket storage</li>
+          <li><code>hub.&lt;IP&gt;.nip.io</code> or <code>http://&lt;IP&gt;/</code> &rarr; Main Server Hub &amp; REST Gateway (<code>:3001</code>)</li>
+          <li><code>files.&lt;IP&gt;.nip.io</code> &rarr; FileBrowser &amp; HTTP 206 Streaming (<code>:8080</code>)</li>
+          <li><code>photos.&lt;IP&gt;.nip.io</code> &rarr; Photos &amp; Memories Service (<code>:3001/photos</code>)</li>
+          <li><code>ai.&lt;IP&gt;.nip.io</code> &rarr; Local AI Hub / Ollama (<code>:11434</code>)</li>
+          <li><code>s3.&lt;IP&gt;.nip.io</code> &rarr; MinIO S3 Object Storage (<code>:9000</code>)</li>
+          <li><code>terminal.&lt;IP&gt;.nip.io</code> &rarr; ConPTY Web Terminal Console (<code>:7681</code>)</li>
         </ul>
       </section>
 
       <!-- Section: PostgreSQL -->
       <section id="postgres">
-        <h2>PostgreSQL 16 Cluster</h2>
+        <h2>PostgreSQL 16 Cluster &amp; Table Browser</h2>
         <p>
-          Ownbase includes an embedded portable PostgreSQL 16 engine. Upon first launch, Ownbase automatically:
+          Ownbase bundles native PostgreSQL 16 binaries (<code>postgres.exe</code>, <code>initdb.exe</code>). On first boot,
+          the daemon initializes a UTF-8 cluster, protects credentials using Windows DPAPI, recovers stale <code>postmaster.pid</code> locks safely,
+          and applies multi-file Prisma migrations automatically (<code>prisma migrate deploy</code>).
         </p>
-        <ol>
-          <li>Initializes a localized database cluster using <code>initdb.exe</code> with UTF-8 encoding.</li>
-          <li>Configures <code>postgresql.conf</code> to bind strictly to <code>127.0.0.1</code>.</li>
-          <li>Generates a secure 256-bit password stored in encrypted secrets and enforces <code>scram-sha-256</code> authentication.</li>
-          <li>Executes automated Prisma schema migrations (<code>prisma migrate deploy</code>).</li>
-        </ol>
+
+        <figure class="doc-figure">
+          <div class="doc-figure-media"
+            data-lightbox-src="screenshots/postgres-explorer.png"
+            data-gif-src="gifs/core%20soft.gif"
+            data-lightbox-title="Embedded PostgreSQL 16 &amp; Read-Only Table Browser"
+            data-lightbox-desc="Inspect live tables inside isolated read-only transactions from the desktop or web UI.">
+            <img src="screenshots/postgres-explorer.png" loading="lazy" alt="PostgreSQL 16 Database Explorer" />
+          </div>
+          <figcaption>
+            <span>Built-in Read-Only Table Browser inspecting multi-file Prisma schemas over loopback <code>:5432</code>.</span>
+            <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+          </figcaption>
+        </figure>
       </section>
 
       <!-- Section: Media Streaming -->
       <section id="file-streaming">
-        <h2>HTTP 206 Byte-Range Media Streaming</h2>
+        <h2>Byte-Range Media Streaming &amp; File Manager</h2>
         <p>
-          Playing multi-gigabyte 4K or 1080p video files (MKV, MP4, WebM) on mobile devices often causes buffering or fails if the
-          server attempts to download the entire file first.
+          Ownbase secures file access behind <code>PathGuard</code> canonical path confinement (blocking path traversal and NTFS Alternate Data Streams)
+          while delivering RFC 7233 <code>HTTP 206 Partial Content</code> streaming so phones can seek multi-gigabyte 4K/1080p MKV &amp; MP4 files immediately.
         </p>
-        <p>
-          Ownbase implements a native <strong>HTTP 206 (Partial Content)</strong> byte-range engine:
-        </p>
+
+        <div class="grid-2">
+          <figure class="doc-figure" style="margin: 0;">
+            <div class="doc-figure-media"
+              data-lightbox-src="screenshots/file-manager.png"
+              data-gif-src="gifs/files.gif"
+              data-lightbox-title="Native File Manager"
+              data-lightbox-desc="Browse folders, upload files, and search across NTFS storage volumes.">
+              <img src="screenshots/file-manager.png" loading="lazy" alt="Ownbase Native File Manager" />
+            </div>
+            <figcaption>
+              <span>Touch-ready File Manager (<code>files.*.nip.io</code>)</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </figcaption>
+          </figure>
+
+          <figure class="doc-figure" style="margin: 0;">
+            <div class="doc-figure-media"
+              data-lightbox-src="screenshots/video-streaming.png"
+              data-gif-src="gifs/files.gif"
+              data-lightbox-title="HTTP 206 Partial Content Video Player"
+              data-lightbox-desc="Smooth seeking inside a 1080p MKV movie via RFC 7233 range headers.">
+              <img src="screenshots/video-streaming.png" loading="lazy" alt="Ownbase HTTP 206 Video Streaming" />
+            </div>
+            <figcaption>
+              <span>Instant MKV seeking via HTTP 206 streaming</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </figcaption>
+          </figure>
+        </div>
+
         <div class="code-box">
-          <div class="code-header">
-            <span>HTTP Request Header Example</span>
-          </div>
-          <pre><code>GET /api/v1/files/stream?path=Movies/4k_nature.mp4
+          <div class="code-header"><span>RFC 7233 Byte-Range Stream Exchange</span></div>
+          <pre><code>GET /api/v1/files/stream?path=Movies/4k_feature.mkv
 Range: bytes=1048576-2097151
 
 HTTP/1.1 206 Partial Content
 Content-Range: bytes 1048576-2097151/4294967296
-Content-Length: 1048576
-Content-Type: video/mp4</code></pre>
+Accept-Ranges: bytes
+Content-Type: video/x-matroska</code></pre>
         </div>
-        <p>
-          This allows mobile browsers to seek forward instantaneously to any timestamp in a 20 GB video file with zero lag.
-        </p>
       </section>
 
       <!-- Section: Photos Hub -->
       <section id="photos-hub">
-        <h2>Google Photos &amp; Memories Service</h2>
+        <h2>Photos &amp; Memories Hub</h2>
         <p>
-          Ownbase includes a dedicated Photos Hub designed to deliver a private, self-hosted alternative to Google Photos:
+          A self-hosted private alternative to Google Photos hosted natively on your Windows machine at <code>photos.&lt;IP&gt;.nip.io</code>:
         </p>
         <ul>
-          <li><strong>Chronological Timeline:</strong> Automatically groups media into sections ("Today", "Yesterday", "October 2026").</li>
-          <li><strong>1-Tap Mobile Uploads:</strong> Seamlessly upload photos and videos directly from iOS and Android camera rolls.</li>
-          <li><strong>Interactive Lightbox:</strong> Full-screen high-resolution preview with zoom, swipe, and favorite starring.</li>
-          <li><strong>Metadata Extraction:</strong> Automatically reads EXIF orientation and capture dates.</li>
+          <li><strong>Chronological Timeline:</strong> Automatically organizes images and videos by capture date.</li>
+          <li><strong>1-Tap Phone Uploads:</strong> Upload directly from iOS or Android browsers over LAN or Tailscale.</li>
+          <li><strong>Favorites &amp; Video Badges:</strong> Separate filters for All Media, Photos, Videos, and Favorites.</li>
         </ul>
+
+        <figure class="doc-figure">
+          <div class="doc-figure-media"
+            data-lightbox-src="screenshots/photos-memories.png"
+            data-gif-src="gifs/photos.gif"
+            data-lightbox-title="Photos &amp; Memories Timeline Service"
+            data-lightbox-desc="Chronological timeline view with quick camera uploads, favorites, and video playback.">
+            <img src="screenshots/photos-memories.png" loading="lazy" alt="Ownbase Photos and Memories Timeline" />
+          </div>
+          <figcaption>
+            <span>Photos &amp; Memories chronological grid accessible from desktop or mobile browsers.</span>
+            <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- Section: AI & S3 -->
+      <section id="ai-s3">
+        <h2>Local AI Inference (Hermes 3) &amp; MinIO S3 Storage</h2>
+        <p>
+          Ownbase pairs private conversational AI via native <code>ollama.exe</code> with Amazon S3-compatible object storage backed directly by local NTFS volumes.
+        </p>
+
+        <div class="grid-2">
+          <figure class="doc-figure" style="margin: 0;">
+            <div class="doc-figure-media"
+              data-lightbox-src="screenshots/ai-hub.png"
+              data-gif-src="gifs/ai.gif"
+              data-lightbox-title="Local AI Hub — Hermes 3 (8B)"
+              data-lightbox-desc="100% offline LLM inference with temperature tuning and OpenAI API compatibility.">
+              <img src="screenshots/ai-hub.png" loading="lazy" alt="Ownbase Local AI Hub" />
+            </div>
+            <figcaption>
+              <span>Hermes 3 (8B) Offline Chat &amp; <code>POST /v1/chat/completions</code></span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </figcaption>
+          </figure>
+
+          <figure class="doc-figure" style="margin: 0;">
+            <div class="doc-figure-media"
+              data-lightbox-src="screenshots/minio-s3.png"
+              data-gif-src="gifs/s3.gif"
+              data-lightbox-title="MinIO S3 Object Storage Console"
+              data-lightbox-desc="Manage private NTFS-backed S3 buckets for backups, models, and archives.">
+              <img src="screenshots/minio-s3.png" loading="lazy" alt="MinIO S3 Storage Console" />
+            </div>
+            <figcaption>
+              <span>MinIO S3 Console (<code>s3.*.nip.io</code> / port <code>:9000</code>)</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
       <!-- Section: Process Supervisor -->
       <section id="process-supervisor">
-        <h2>Native Process Supervisor</h2>
+        <h2>Win32 Process Supervisor &amp; Storage Allocation</h2>
         <p>
-          The Process Supervisor monitors background executables on bare-metal Windows:
+          The Ownbase Process Supervisor enforces deterministic lifecycle transitions across 7 states
+          (<code>stopped</code>, <code>starting</code>, <code>running</code>, <code>stopping</code>, <code>crashed</code>, <code>backoff</code>, <code>failed</code>)
+          and encloses workloads inside Win32 Job Objects via <code>ownbase-jobhost.exe</code>. Rapid crash loops trip the circuit breaker automatically.
         </p>
-        <ul>
-          <li><strong>Job Objects Isolation:</strong> Groups child processes to enforce RAM/CPU quotas and prevent rogue memory leaks.</li>
-          <li><strong>Auto-Restart Recovery:</strong> Automatically restarts crashed services using exponential backoff.</li>
-          <li><strong>Tree Termination:</strong> Eliminates zombie processes on shutdown using recursive Win32 termination (<code>taskkill /PID &lt;PID&gt; /T /F</code>).</li>
-          <li><strong>Live Console Logs:</strong> Streams real-time stdout and stderr from managed executables directly to the UI.</li>
-        </ul>
+
+        <div class="grid-2">
+          <figure class="doc-figure" style="margin: 0;">
+            <div class="doc-figure-media"
+              data-lightbox-src="screenshots/storage-settings.png"
+              data-gif-src="gifs/core%20soft.gif"
+              data-lightbox-title="Storage Drive Allocation &amp; Firewall Settings"
+              data-lightbox-desc="Assign C:, D:, E: NTFS drives to cloud storage, photos, and backups alongside 24/7 sleep prevention.">
+              <img src="screenshots/storage-settings.png" loading="lazy" alt="Storage Drive Allocation and Settings" />
+            </div>
+            <figcaption>
+              <span>Storage Drive Selector, OpenSSH, Firewall &amp; 24/7 Persistence</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </figcaption>
+          </figure>
+
+          <figure class="doc-figure" style="margin: 0;">
+            <div class="doc-figure-media"
+              data-lightbox-src="screenshots/console-logs.png"
+              data-gif-src="gifs/core%20soft.gif"
+              data-lightbox-title="Supervised Console &amp; IPC Stream"
+              data-lightbox-desc="Real-time supervisor, ConPTY terminal, and audit log streaming.">
+              <img src="screenshots/console-logs.png" loading="lazy" alt="System Console Logs" />
+            </div>
+            <figcaption>
+              <span>Live Supervised Console &amp; Circuit Breaker Telemetry</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </figcaption>
+          </figure>
+        </div>
+
+        <figure class="doc-figure">
+          <div class="doc-figure-media"
+            data-lightbox-src="screenshots/web-terminal.png"
+            data-gif-src="gifs/core%20soft.gif"
+            data-lightbox-title="Ownbase Native ConPTY PowerShell Terminal"
+            data-lightbox-desc="Audited ROOT-only PowerShell console accessible over local or Tailscale web sessions.">
+            <img src="screenshots/web-terminal.png" loading="lazy" alt="Ownbase Native ConPTY Web Terminal" />
+          </div>
+          <figcaption>
+            <span>Native ConPTY PowerShell Terminal protected by single-use WS ticket &amp; RBAC <code>ROOT</code> enforcement.</span>
+            <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- Section: Security & Backups -->
+      <section id="security-backups">
+        <h2>RBAC Authentication &amp; AES-256-GCM Backups</h2>
+        <p>
+          Access is protected by <strong>Argon2id</strong> password hashing, short-lived JWT access tokens, rotating refresh tokens,
+          and three scoped RBAC tiers (<code>ROOT</code>, <code>OPERATOR</code>, <code>READ_ONLY</code>), with immutable audit trails.
+          Database snapshots and configs can be encrypted into <code>.ownbase.bak</code> archives using <strong>AES-256-GCM</strong>.
+        </p>
+
+        <div class="grid-2">
+          <figure class="doc-figure" style="margin: 0;">
+            <div class="doc-figure-media"
+              data-lightbox-src="screenshots/security-audit.png"
+              data-gif-src="gifs/core%20soft.gif"
+              data-lightbox-title="Security &amp; Identity Core (RBAC)"
+              data-lightbox-desc="Manage ROOT, OPERATOR, and READ_ONLY accounts, API keys, and audit logs.">
+              <img src="screenshots/security-audit.png" loading="lazy" alt="Security and RBAC Management" />
+            </div>
+            <figcaption>
+              <span>RBAC Accounts, API Keys &amp; Audit Trail</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </figcaption>
+          </figure>
+
+          <figure class="doc-figure" style="margin: 0;">
+            <div class="doc-figure-media"
+              data-lightbox-src="screenshots/backups-recovery.png"
+              data-gif-src="gifs/core%20soft.gif"
+              data-lightbox-title="AES-256-GCM Backups &amp; Disaster Recovery"
+              data-lightbox-desc="Create SHA-256 verified encrypted backups with one-click restore.">
+              <img src="screenshots/backups-recovery.png" loading="lazy" alt="Encrypted Backups and Disaster Recovery" />
+            </div>
+            <figcaption>
+              <span>Encrypted <code>.ownbase.bak</code> Snapshots &amp; 1-Click Restore</span>
+              <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
       <!-- Section: API Reference -->
       <section id="api-reference">
-        <h2>REST API &amp; OpenAPI Spec</h2>
+        <h2>REST API &amp; OpenAPI 3.0 Spec</h2>
         <p>
-          Every feature in Ownbase is accessible via a standardized REST API. The machine-readable OpenAPI 3.0 specification is available at:
+          Every control plane action is backed by Zod-validated contracts in <code>src/shared/contract/routes.ts</code>.
+          Live machine-readable OpenAPI 3.0 JSON is served at runtime:
         </p>
+
         <div class="code-box">
           <div class="code-header">
-            <span>OpenAPI 3.0 Endpoint</span>
+            <span>OpenAPI 3.0 Specification Endpoint</span>
+            <button type="button" class="copy-btn">Copy</button>
           </div>
-          <pre><code>GET http://127.0.0.1:3001/api/openapi.json</code></pre>
+          <pre><code>GET http://127.0.0.1:3001/api/v1/openapi.json</code></pre>
         </div>
 
-        <h3>Core Endpoints Summary</h3>
+        <figure class="doc-figure">
+          <div class="doc-figure-media"
+            data-lightbox-src="screenshots/api-docs-explorer.png"
+            data-gif-src="gifs/core%20soft.gif"
+            data-lightbox-title="Built-in Interactive API Explorer"
+            data-lightbox-desc="Browse and test every endpoint directly from the Ownbase dashboard.">
+            <img src="screenshots/api-docs-explorer.png" loading="lazy" alt="Ownbase API Explorer" />
+          </div>
+          <figcaption>
+            <span>Built-in API Docs &amp; SDK Explorer inside Ownbase.</span>
+            <button type="button" class="mini-action gif-card-toggle">Play GIF</button>
+          </figcaption>
+        </figure>
+
+        <h3>Interactive Endpoint Filter</h3>
+        <div class="api-filter-row">
+          <button type="button" class="filter-pill active api-method-pill" data-method="ALL">All</button>
+          <button type="button" class="filter-pill api-method-pill" data-method="GET">GET</button>
+          <button type="button" class="filter-pill api-method-pill" data-method="POST">POST</button>
+          <button type="button" class="filter-pill api-method-pill" data-method="DELETE">DELETE</button>
+          <input id="api-search-input" class="docs-search" style="max-width: 280px;" type="search" placeholder="Filter routes (e.g. photos, auth, backup)..." />
+        </div>
+
         <div class="table-wrapper">
-          <table>
+          <table id="api-endpoints-table">
             <thead>
               <tr>
                 <th>Method</th>
@@ -361,41 +654,71 @@ Content-Type: video/mp4</code></pre>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><code>GET</code></td>
-                <td><code>/api/v1/system/about</code></td>
-                <td>Public</td>
-                <td>Application version, developer contact, runtime engines, and system metadata</td>
-              </tr>
-              <tr>
-                <td><code>GET</code></td>
+              <tr data-method="GET">
+                <td><span class="method-badge get">GET</span></td>
                 <td><code>/api/v1/health</code></td>
                 <td>Public</td>
                 <td>Probes PostgreSQL and daemon cluster health</td>
               </tr>
-              <tr>
-                <td><code>GET</code></td>
+              <tr data-method="GET">
+                <td><span class="method-badge get">GET</span></td>
+                <td><code>/api/v1/system/about</code></td>
+                <td>Public</td>
+                <td>Application version, runtime engines, and developer metadata</td>
+              </tr>
+              <tr data-method="GET">
+                <td><span class="method-badge get">GET</span></td>
+                <td><code>/api/v1/openapi.json</code></td>
+                <td>Public</td>
+                <td>Auto-generated OpenAPI 3.0 JSON specification</td>
+              </tr>
+              <tr data-method="POST">
+                <td><span class="method-badge post">POST</span></td>
+                <td><code>/api/v1/auth/login</code></td>
+                <td>Public</td>
+                <td>Rate-limited password authentication issuing JWT &amp; refresh cookie</td>
+              </tr>
+              <tr data-method="GET">
+                <td><span class="method-badge get">GET</span></td>
                 <td><code>/api/v1/system-info</code></td>
-                <td>User</td>
-                <td>Hardware telemetry (RAM, CPU, LAN, and Tailscale IPs)</td>
+                <td>READ_ONLY</td>
+                <td>Host hardware telemetry (RAM, CPU, LAN &amp; Tailscale IPs)</td>
               </tr>
-              <tr>
-                <td><code>GET</code></td>
+              <tr data-method="POST">
+                <td><span class="method-badge post">POST</span></td>
+                <td><code>/api/v1/services/:id/start</code></td>
+                <td>OPERATOR</td>
+                <td>Launch managed service inside a Win32 Job Object</td>
+              </tr>
+              <tr data-method="GET">
+                <td><span class="method-badge get">GET</span></td>
                 <td><code>/api/v1/files/stream</code></td>
-                <td>User</td>
-                <td>High-performance HTTP 206 byte-range media stream</td>
+                <td>READ_ONLY</td>
+                <td>RFC 7233 HTTP 206 byte-range video and audio streaming</td>
               </tr>
-              <tr>
-                <td><code>POST</code></td>
+              <tr data-method="POST">
+                <td><span class="method-badge post">POST</span></td>
                 <td><code>/api/v1/files/upload</code></td>
-                <td>User</td>
-                <td>Multi-file chunked upload engine</td>
+                <td>OPERATOR</td>
+                <td>Streaming multi-file upload into PathGuard storage root</td>
               </tr>
-              <tr>
-                <td><code>GET</code></td>
+              <tr data-method="GET">
+                <td><span class="method-badge get">GET</span></td>
                 <td><code>/api/v1/photos/timeline</code></td>
-                <td>User</td>
-                <td>Chronological photo and video timeline metadata</td>
+                <td>READ_ONLY</td>
+                <td>Chronological photo &amp; video timeline feed</td>
+              </tr>
+              <tr data-method="POST">
+                <td><span class="method-badge post">POST</span></td>
+                <td><code>/api/v1/backups</code></td>
+                <td>ADMIN</td>
+                <td>Create AES-256-GCM encrypted backup snapshot</td>
+              </tr>
+              <tr data-method="DELETE">
+                <td><span class="method-badge delete">DELETE</span></td>
+                <td><code>/api/v1/backups/:id</code></td>
+                <td>ROOT</td>
+                <td>Remove an encrypted backup archive</td>
               </tr>
             </tbody>
           </table>
@@ -405,36 +728,30 @@ Content-Type: video/mp4</code></pre>
       <!-- Section: Building from Source -->
       <section id="building-source">
         <h2>Building from Source</h2>
-        <p>Clone the repository and build packages using Node.js v18+ on Windows:</p>
+        <p>Clone the repository and build distribution packages using Node.js v18+ on Windows:</p>
 
         <div class="code-box">
           <div class="code-header">
-            <span>Terminal / PowerShell</span>
-            <button class="copy-btn">Copy</button>
+            <span>PowerShell / Terminal</span>
+            <button type="button" class="copy-btn">Copy</button>
           </div>
           <pre><code># 1. Clone repository
 git clone https://github.com/rhmunna143/ownbase.git
 cd ownbase
 
-# 2. Install dependencies
+# 2. Install dependencies &amp; generate Prisma client
 npm install
+npm run prisma:generate
 
-# 3. Build Next.js Dashboard static export
-npm run build:next
-
-# 4. Compile Electron TypeScript
-npm run build:electron
-
-# 5. Build distribution packages (.exe)
+# 3. Build Web Dashboard + Electron + NSIS Installer &amp; Portable EXE
 npm run dist:all</code></pre>
         </div>
 
-        <p>
-          Generated executables will be placed in the <code>release/</code> folder:
-        </p>
+        <p>Generated executables and checksums are finalized into the <code>release/</code> directory:</p>
         <ul>
-          <li><code>release/Ownbase-Setup-v0.1.0.exe</code> (NSIS Installer)</li>
-          <li><code>release/Ownbase-Portable-v0.1.0.exe</code> (Portable Executable)</li>
+          <li><code>release/Ownbase-Setup-0.1.0.exe</code> (NSIS Setup Installer)</li>
+          <li><code>release/Ownbase-Portable-0.1.0.exe</code> (Standalone Portable Executable)</li>
+          <li><code>release/SHA256SUMS.txt</code> (SHA-256 integrity manifest)</li>
         </ul>
       </section>
 
@@ -444,58 +761,47 @@ npm run dist:all</code></pre>
 
         <h3>1. Mobile Tailscale Connection Timed Out</h3>
         <p>
-          <strong>Symptoms:</strong> The dashboard opens on your PC at <code>http://localhost/</code>, but fails to connect on your phone via Tailscale.
+          <strong>Cause:</strong> Windows Defender classifies the virtual Tailscale adapter as a <code>Public</code> profile.
         </p>
         <p>
-          <strong>Fix:</strong> Windows Firewall classifies the Tailscale network adapter as a <code>Public</code> profile.
-          Execute the PowerShell firewall command with <code>-Profile Any</code>:
-        </p>
-        <div class="code-box">
-          <div class="code-header">
-            <span>PowerShell (Admin)</span>
-            <button class="copy-btn">Copy</button>
-          </div>
-          <pre><code>New-NetFirewallRule -Name "Ownbase-Tailscale-Inbound" `
-    -DisplayName "Ownbase Tailscale Remote Access" `
-    -Direction Inbound -Protocol TCP -LocalPort 80,443,3000,3001,8080 `
-    -RemoteAddress 100.64.0.0/10 -Action Allow -Profile Any</code></pre>
-        </div>
-
-        <h3>2. Portable Version: "C:AppData/.../index.html, js not found"</h3>
-        <p>
-          <strong>Cause:</strong> In older packaging configurations, Next.js static files were loaded via Chromium's <code>file://</code> protocol.
-          Because Next.js outputs script tags with absolute paths (<code>/_next/...</code>), Chromium tried to find scripts at <code>C:\_next\...</code>.
-        </p>
-        <p>
-          <strong>Fix:</strong> Ownbase routes all dashboard views through its built-in HTTP server (<code>http://127.0.0.1:3001</code>).
-          This completely eliminates drive root resolution issues across both portable and installed modes.
+          <strong>Fix:</strong> Run the PowerShell firewall rule shown in <a href="#tailscale" style="color: var(--accent-cyan);">Tailscale Setup</a> using <code>-Profile Any</code> and <code>-RemoteAddress 100.64.0.0/10</code>.
         </p>
 
-        <h3>3. Port 80 Already in Use</h3>
+        <h3>2. Portable Build: &ldquo;index.html / js not found&rdquo;</h3>
         <p>
-          <strong>Cause:</strong> Windows World Wide Web Publishing Service (IIS), Skype, or another server is bound to port 80.
+          <strong>Cause:</strong> Next.js static HTML emits root-relative <code>/_next/...</code> script URLs, which fail when loaded over <code>file://</code>.
         </p>
         <p>
-          <strong>Fix:</strong> Stop IIS by running <code>net stop w3svc</code> in an elevated command prompt, or change IIS's binding.
+          <strong>Fix:</strong> Ownbase serves all dashboard routes through its loopback HTTP daemon (<code>http://127.0.0.1:3001</code>) with active TCP socket polling prior to window load.
+        </p>
+
+        <h3>3. Port 80 Already In Use</h3>
+        <p>
+          <strong>Cause:</strong> IIS (<code>w3svc</code>) or another local web server is holding port 80.
+        </p>
+        <p>
+          <strong>Fix:</strong> Stop IIS from an elevated prompt via <code>net stop w3svc</code> and restart Ownbase.
         </p>
       </section>
 
       <!-- Section: Developer Info -->
       <section id="developer-info">
         <h2>Developer &amp; License</h2>
-        <div class="card" style="background: rgba(15, 23, 42, 0.6);">
+        <div class="card">
           <h3>Ownbase Open Source Project</h3>
           <p style="margin-bottom: 1rem;">
-            Ownbase is developed and maintained by <strong>rhmunna143</strong> and open-source contributors.
+            Ownbase is engineered and maintained by <strong>rhmunna143</strong> under the MIT License.
           </p>
-          <ul style="margin-left: 1.25rem; margin-bottom: 1.5rem;">
+          <ul style="margin-left: 1.25rem; margin-bottom: 1.25rem;">
             <li><strong>Lead Maintainer:</strong> rhmunna143</li>
             <li><strong>Email:</strong> <a href="mailto:rhmunna19@gmail.com" style="color: var(--accent-blue);">rhmunna19@gmail.com</a></li>
-            <li><strong>Source Code:</strong> <a href="https://github.com/rhmunna143/ownbase" target="_blank" rel="noreferrer" style="color: var(--accent-blue);">github.com/rhmunna143/ownbase</a></li>
-            <li><strong>Online Documentation:</strong> <a href="https://rhmunna143.github.io/ownbase/" target="_blank" rel="noreferrer" style="color: var(--accent-blue);">rhmunna143.github.io/ownbase</a></li>
-            <li><strong>License:</strong> <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noreferrer" style="color: var(--accent-blue);">MIT License</a></li>
+            <li><strong>Website &amp; Docs:</strong> <a href="https://ownbase.rabbihaque.dev/" target="_blank" rel="noreferrer" style="color: var(--accent-blue);">ownbase.rabbihaque.dev</a></li>
+            <li><strong>Walkthrough Video:</strong> <a href="https://youtu.be/uD71oP01_40" target="_blank" rel="noreferrer" style="color: var(--accent-blue);">youtu.be/uD71oP01_40</a></li>
+            <li><strong>Presentation Slides:</strong> <a href="https://docs.google.com/presentation/d/17-O5Px0_k-yWhcVpF01SSZy6kXYQyjtmzfEt5k72LhM/edit?usp=sharing" target="_blank" rel="noreferrer" style="color: var(--accent-blue);">Google Slides Deck</a></li>
+            <li><strong>GitHub Source:</strong> <a href="https://github.com/rhmunna143/ownbase" target="_blank" rel="noreferrer" style="color: var(--accent-blue);">github.com/rhmunna143/ownbase</a></li>
+            <li><strong>License:</strong> MIT License</li>
           </ul>
-          <p style="color: var(--text-muted); font-size: 0.85rem;">
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0;">
             Copyright &copy; 2026 rhmunna143. All rights reserved.
           </p>
         </div>
@@ -503,14 +809,41 @@ npm run dist:all</code></pre>
     </main>
   </div>
 
+  <!-- Universal Lightbox Modal -->
+  <div class="lightbox-backdrop" id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-dialog">
+      <div class="lightbox-header">
+        <span class="lightbox-title" id="lightbox-title">Ownbase Preview</span>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button type="button" class="studio-toggle-btn" id="lightbox-gif-btn" style="display: none;">Play Live GIF</button>
+          <button type="button" class="lightbox-close" id="lightbox-prev" aria-label="Previous image">&#8592;</button>
+          <button type="button" class="lightbox-close" id="lightbox-next" aria-label="Next image">&#8594;</button>
+          <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close lightbox">&#10005;</button>
+        </div>
+      </div>
+      <div class="lightbox-media">
+        <img id="lightbox-img" src="" alt="" />
+      </div>
+      <div class="lightbox-footer">
+        <span id="lightbox-desc"></span>
+        <span style="font-family: var(--font-mono); font-size: 0.75rem;">Esc to close &bull; &#8592;/&#8594; to navigate</span>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="back-to-top" aria-label="Scroll back to top">&#8593;</button>
+
   <!-- Footer -->
   <footer>
     <div class="container">
-      <p style="margin-bottom: 0.5rem;">
-        <strong>Ownbase Documentation</strong> — Maintained by <a href="mailto:rhmunna19@gmail.com">rhmunna143</a>.
+      <p style="margin-bottom: 0.5rem; color: var(--text-primary);">
+        <strong>Ownbase Documentation</strong> &mdash; Maintained by <a href="mailto:rhmunna19@gmail.com">rhmunna143</a>.
       </p>
-      <p style="color: var(--text-muted); font-size: 0.85rem;">
-        Deployed with GitHub Pages. <a href="https://github.com/rhmunna143/ownbase" target="_blank" rel="noreferrer">GitHub Repository</a>
+      <p style="font-size: 0.85rem;">
+        <a href="https://ownbase.rabbihaque.dev/">ownbase.rabbihaque.dev</a> &bull;
+        <a href="https://youtu.be/uD71oP01_40" target="_blank" rel="noreferrer">Walkthrough Video</a> &bull;
+        <a href="https://docs.google.com/presentation/d/17-O5Px0_k-yWhcVpF01SSZy6kXYQyjtmzfEt5k72LhM/edit?usp=sharing" target="_blank" rel="noreferrer">Presentation Slides</a> &bull;
+        <a href="https://github.com/rhmunna143/ownbase" target="_blank" rel="noreferrer">GitHub Repository</a>
       </p>
     </div>
   </footer>
@@ -518,4 +851,3 @@ npm run dist:all</code></pre>
   <script src="app.js"></script>
 </body>
 </html>
-
